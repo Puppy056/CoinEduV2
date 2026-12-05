@@ -1,0 +1,227 @@
+import React from 'react';
+
+interface SafeMarkdownProps {
+  content: string;
+  className?: string;
+}
+
+/**
+ * Renders a safe inline subset of Markdown (**bold**, *italic*, `code`) purely as
+ * React elements — never uses dangerouslySetInnerHTML.
+ */
+function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
+  const nodes: React.ReactNode[] = [];
+  const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let partIdx = 0;
+
+  while ((match = tokenRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index));
+    }
+    const token = match[0];
+    if (token.startsWith('**') && token.endsWith('**')) {
+      nodes.push(
+        <strong key={`${keyPrefix}-b-${partIdx++}`} className="font-semibold text-slate-900">
+          {token.slice(2, -2)}
+        </strong>
+      );
+    } else if (token.startsWith('`') && token.endsWith('`')) {
+      nodes.push(
+        <code
+          key={`${keyPrefix}-c-${partIdx++}`}
+          className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.85em] text-slate-900"
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
+    } else if (token.startsWith('*') && token.endsWith('*')) {
+      nodes.push(
+        <em key={`${keyPrefix}-i-${partIdx++}`} className="italic">
+          {token.slice(1, -1)}
+        </em>
+      );
+    }
+    lastIndex = match.index + token.length;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex));
+  }
+  return nodes;
+}
+
+function isTableSeparator(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed.includes('|')) return false;
+  return /^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(trimmed);
+}
+
+function parseTableCells(line: string): string[] {
+  let trimmed = line.trim();
+  if (trimmed.startsWith('|')) trimmed = trimmed.slice(1);
+  if (trimmed.endsWith('|')) trimmed = trimmed.slice(0, -1);
+  return trimmed.split('|').map((cell) => cell.trim());
+}
+
+/**
+ * Safe, zero-dependency Markdown renderer for CoinEdu lessons and articles.
+ * Supports headings (#, ##, ###), unordered lists (- / *), ordered lists (1.),
+ * Markdown tables, horizontal rules, and paragraphs with bold/italic/code inline styling.
+ */
+export const SafeMarkdown: React.FC<SafeMarkdownProps> = ({ content, className = '' }) => {
+  const lines = (content || '').replace(/\r\n/g, '\n').split('\n');
+  const blocks: React.ReactNode[] = [];
+
+  let i = 0;
+  let blockKey = 0;
+
+  while (i < lines.length) {
+    const rawLine = lines[i];
+    const trimmed = rawLine.trim();
+
+    if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    // Horizontal rule
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+      blocks.push(<hr key={`hr-${blockKey++}`} className="my-4 border-slate-200" />);
+      i++;
+      continue;
+    }
+
+    // Headings
+    const headingMatch = /^(#{1,3})\s+(.+)$/.exec(trimmed);
+    if (headingMatch) {
+      const level = headingMatch[1].length;
+      const headingText = headingMatch[2].trim();
+      const k = `h-${blockKey++}`;
+      if (level === 1) {
+        blocks.push(
+          <h2 key={k} className="mt-5 mb-2 text-xl font-bold text-slate-900">
+            {renderInline(headingText, k)}
+          </h2>
+        );
+      } else if (level === 2) {
+        blocks.push(
+          <h3 key={k} className="mt-4 mb-2 text-base font-bold text-slate-900">
+            {renderInline(headingText, k)}
+          </h3>
+        );
+      } else {
+        blocks.push(
+          <h4 key={k} className="mt-3 mb-1.5 text-sm font-bold text-slate-800">
+            {renderInline(headingText, k)}
+          </h4>
+        );
+      }
+      i++;
+      continue;
+    }
+
+    // Markdown table
+    if (trimmed.includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+      const headers = parseTableCells(lines[i]);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes('|')) {
+        rows.push(parseTableCells(lines[i]));
+        i++;
+      }
+      const k = `tbl-${blockKey++}`;
+      blocks.push(
+        <div key={k} className="my-4 overflow-x-auto rounded-lg border border-slate-200">
+          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+            <thead className="bg-slate-50">
+              <tr>
+                {headers.map((header, colIdx) => (
+                  <th key={`${k}-th-${colIdx}`} className="px-3.5 py-2.5 font-semibold text-slate-800">
+                    {renderInline(header, `${k}-th-${colIdx}`)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 bg-white">
+              {rows.map((row, rowIdx) => (
+                <tr key={`${k}-tr-${rowIdx}`}>
+                  {headers.map((_, colIdx) => (
+                    <td key={`${k}-td-${rowIdx}-${colIdx}`} className="px-3.5 py-2 text-slate-700">
+                      {renderInline(row[colIdx] || '', `${k}-td-${rowIdx}-${colIdx}`)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+      continue;
+    }
+
+    // Unordered list
+    if (/^[-*•]\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^[-*•]\s+/, ''));
+        i++;
+      }
+      const k = `ul-${blockKey++}`;
+      blocks.push(
+        <ul key={k} className="my-2.5 list-disc space-y-1.5 pl-5 text-sm text-slate-800">
+          {items.map((item, idx) => (
+            <li key={`${k}-li-${idx}`} className="leading-relaxed">
+              {renderInline(item, `${k}-li-${idx}`)}
+            </li>
+          ))}
+        </ul>
+      );
+      continue;
+    }
+
+    // Ordered list
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
+        i++;
+      }
+      const k = `ol-${blockKey++}`;
+      blocks.push(
+        <ol key={k} className="my-2.5 list-decimal space-y-1.5 pl-5 text-sm text-slate-800">
+          {items.map((item, idx) => (
+            <li key={`${k}-li-${idx}`} className="leading-relaxed">
+              {renderInline(item, `${k}-li-${idx}`)}
+            </li>
+          ))}
+        </ol>
+      );
+      continue;
+    }
+
+    // Paragraph (combine contiguous regular lines)
+    const paraLines: string[] = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() !== '' &&
+      !/^(#{1,3})\s+/.test(lines[i].trim()) &&
+      !/^[-*•]\s+/.test(lines[i].trim()) &&
+      !/^\d+\.\s+/.test(lines[i].trim()) &&
+      !/^(-{3,}|\*{3,}|_{3,})$/.test(lines[i].trim()) &&
+      !(lines[i].includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
+    ) {
+      paraLines.push(lines[i].trim());
+      i++;
+    }
+    const k = `p-${blockKey++}`;
+    blocks.push(
+      <p key={k} className="text-sm text-slate-800 leading-relaxed">
+        {renderInline(paraLines.join(' '), k)}
+      </p>
+    );
+  }
+
+  return <div className={`space-y-3 ${className}`}>{blocks}</div>;
+};

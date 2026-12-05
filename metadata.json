@@ -1,0 +1,6 @@
+{
+  "name": "CoinEdu — Financial Education Platform",
+  "description": "Structured financial education and learning platform covering personal finance, investing fundamentals, business, economics, financial markets, and interactive financial calculators.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

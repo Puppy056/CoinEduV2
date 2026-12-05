@@ -1,0 +1,447 @@
+// CoinEdu Prisma Schema (PostgreSQL via DATABASE_URL)
+// Portable relational schema matching migrations/001_initial_schema.sql
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model UserRole {
+  id          String @id @db.VarChar(32)
+  name        String @unique @db.VarChar(50)
+  description String
+  users       User[]
+
+  @@map("user_roles")
+}
+
+model User {
+  id               String                   @id @db.VarChar(64)
+  email            String                   @unique @db.VarChar(255)
+  fullName         String                   @map("full_name") @db.VarChar(150)
+  username         String?                  @unique @db.VarChar(40)
+  googleSub        String?                  @unique @map("google_sub") @db.VarChar(128)
+  loginCount       Int                      @default(0) @map("login_count")
+  profileCompleted Boolean                  @default(true) @map("profile_completed")
+  passwordHash     String                   @map("password_hash")
+  roleId           String                   @map("role_id") @db.VarChar(32)
+  isActive         Boolean                  @default(true) @map("is_active")
+  bio              String                   @default("")
+  createdAt        DateTime                 @default(now()) @map("created_at")
+  updatedAt        DateTime                 @updatedAt @map("updated_at")
+
+  role           UserRole                 @relation(fields: [roleId], references: [id])
+  permissions    AdministratorPermission?
+  enrolments     CourseEnrolment[]
+  quizAttempts   QuizAttempt[]
+  progress       StudentProgress[]
+  savedCourses   SavedCourse[]
+  savedResources SavedResource[]
+  activityLogs   ActivityLog[]
+
+  @@index([email])
+  @@index([roleId])
+  @@map("users")
+}
+
+model AdministratorPermission {
+  id                 String   @id @db.VarChar(64)
+  userId             String   @unique @map("user_id") @db.VarChar(64)
+  canManageCourses   Boolean  @default(true) @map("can_manage_courses")
+  canManageQuizzes   Boolean  @default(true) @map("can_manage_quizzes")
+  canManageStudents  Boolean  @default(true) @map("can_manage_students")
+  canManageAdmins    Boolean  @default(false) @map("can_manage_admins")
+  canManageResources Boolean  @default(true) @map("can_manage_resources")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("administrator_permissions")
+}
+
+model CourseCategory {
+  id           String   @id @db.VarChar(64)
+  slug         String   @unique @db.VarChar(120)
+  name         String   @unique @db.VarChar(150)
+  description  String
+  displayOrder Int      @default(1) @map("display_order")
+  topicsJson   Json     @default("[]") @map("topics_json")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  courses Course[]
+
+  @@index([displayOrder])
+  @@map("course_categories")
+}
+
+model Course {
+  id           String   @id @db.VarChar(64)
+  categoryId   String   @map("category_id") @db.VarChar(64)
+  slug         String   @unique @db.VarChar(160)
+  title        String   @db.VarChar(200)
+  summary      String
+  description  String
+  level        String   @default("Foundational") @db.VarChar(50)
+  thumbnailUrl String   @default("") @map("thumbnail_url")
+  isPublished  Boolean  @default(true) @map("is_published")
+  isArchived   Boolean  @default(false) @map("is_archived")
+  isFree       Boolean  @default(true) @map("is_free")
+  priceInr     Decimal  @default(0.00) @map("price_inr") @db.Decimal(10, 2)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  category     CourseCategory    @relation(fields: [categoryId], references: [id])
+  chapters     Chapter[]
+  contents     LearningContent[]
+  enrolments   CourseEnrolment[]
+  quizzes      Quiz[]
+  quizAttempts QuizAttempt[]
+  flashcards   Flashcard[]
+  progress     StudentProgress[]
+  savedBy      SavedCourse[]
+
+  @@index([categoryId])
+  @@index([isPublished, isArchived])
+  @@map("courses")
+}
+
+model Chapter {
+  id           String   @id @db.VarChar(64)
+  courseId     String   @map("course_id") @db.VarChar(64)
+  title        String   @db.VarChar(200)
+  summary      String
+  displayOrder Int      @default(1) @map("display_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  course   Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  contents LearningContent[]
+  quizzes  Quiz[]
+
+  @@index([courseId, displayOrder])
+  @@map("chapters")
+}
+
+model LearningContent {
+  id              String   @id @db.VarChar(64)
+  chapterId       String   @map("chapter_id") @db.VarChar(64)
+  courseId        String   @map("course_id") @db.VarChar(64)
+  title           String   @db.VarChar(200)
+  contentType     String   @map("content_type") @db.VarChar(32)
+  bodyText        String   @map("body_text")
+  mediaUrl        String   @default("") @map("media_url")
+  resourceNotes   String   @default("") @map("resource_notes")
+  durationMinutes Int      @default(10) @map("duration_minutes")
+  displayOrder    Int      @default(1) @map("display_order")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  chapter  Chapter           @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  course   Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress StudentProgress[]
+
+  @@index([chapterId, displayOrder])
+  @@index([courseId])
+  @@map("learning_content")
+}
+
+model CourseEnrolment {
+  id          String    @id @db.VarChar(64)
+  userId      String    @map("user_id") @db.VarChar(64)
+  courseId    String    @map("course_id") @db.VarChar(64)
+  status      String    @default("ACTIVE") @db.VarChar(32)
+  enrolledAt  DateTime  @default(now()) @map("enrolled_at")
+  completedAt DateTime? @map("completed_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+  @@map("course_enrolments")
+}
+
+model Quiz {
+  id                String   @id @db.VarChar(64)
+  courseId          String   @map("course_id") @db.VarChar(64)
+  chapterId         String?  @map("chapter_id") @db.VarChar(64)
+  title             String   @db.VarChar(200)
+  description       String
+  passingPercentage Int      @default(60) @map("passing_percentage")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  course    Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  chapter   Chapter?       @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  questions QuizQuestion[]
+  attempts  QuizAttempt[]
+
+  @@index([courseId])
+  @@map("quizzes")
+}
+
+model QuizQuestion {
+  id           String @id @db.VarChar(64)
+  quizId       String @map("quiz_id") @db.VarChar(64)
+  questionText String @map("question_text")
+  explanation  String
+  marks        Int    @default(5)
+  displayOrder Int    @default(1) @map("display_order")
+
+  quiz    Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers QuizAnswer[]
+
+  @@index([quizId, displayOrder])
+  @@map("quiz_questions")
+}
+
+model QuizAnswer {
+  id           String  @id @db.VarChar(64)
+  questionId   String  @map("question_id") @db.VarChar(64)
+  answerText   String  @map("answer_text")
+  isCorrect    Boolean @default(false) @map("is_correct")
+  displayOrder Int     @default(1) @map("display_order")
+
+  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+  @@map("quiz_answers")
+}
+
+model QuizAttempt {
+  id              String   @id @db.VarChar(64)
+  quizId          String   @map("quiz_id") @db.VarChar(64)
+  userId          String   @map("user_id") @db.VarChar(64)
+  courseId        String   @map("course_id") @db.VarChar(64)
+  earnedMarks     Int      @map("earned_marks")
+  totalMarks      Int      @map("total_marks")
+  scorePercentage Decimal  @map("score_percentage") @db.Decimal(5, 2)
+  answersJson     Json     @default("{}") @map("answers_json")
+  attemptedAt     DateTime @default(now()) @map("attempted_at")
+
+  quiz   Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([quizId])
+  @@map("quiz_attempts")
+}
+
+model Flashcard {
+  id            String   @id @db.VarChar(64)
+  courseId      String   @map("course_id") @db.VarChar(64)
+  frontQuestion String   @map("front_question")
+  backAnswer    String   @map("back_answer")
+  topicTag      String   @map("topic_tag") @db.VarChar(100)
+  displayOrder  Int      @default(1) @map("display_order")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId, displayOrder])
+  @@map("flashcards")
+}
+
+model StudentProgress {
+  id          String   @id @db.VarChar(64)
+  userId      String   @map("user_id") @db.VarChar(64)
+  courseId    String   @map("course_id") @db.VarChar(64)
+  contentId   String   @map("content_id") @db.VarChar(64)
+  completedAt DateTime @default(now()) @map("completed_at")
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course  Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  content LearningContent @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, contentId])
+  @@index([userId, courseId])
+  @@map("student_progress")
+}
+
+model SavedCourse {
+  id       String   @id @db.VarChar(64)
+  userId   String   @map("user_id") @db.VarChar(64)
+  courseId String   @map("course_id") @db.VarChar(64)
+  savedAt  DateTime @default(now()) @map("saved_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@map("saved_courses")
+}
+
+model SavedResource {
+  id         String   @id @db.VarChar(64)
+  userId     String   @map("user_id") @db.VarChar(64)
+  resourceId String   @map("resource_id") @db.VarChar(64)
+  savedAt    DateTime @default(now()) @map("saved_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, resourceId])
+  @@map("saved_resources")
+}
+
+model ActivityLog {
+  id          String   @id @db.VarChar(64)
+  actorUserId String?  @map("actor_user_id") @db.VarChar(64)
+  actorEmail  String   @map("actor_email") @db.VarChar(255)
+  actorRole   String   @map("actor_role") @db.VarChar(50)
+  action      String   @db.VarChar(120)
+  entityType  String   @map("entity_type") @db.VarChar(80)
+  entityId    String   @map("entity_id") @db.VarChar(64)
+  details     String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt(sort: Desc)])
+  @@map("activity_logs")
+}
+
+model CoineduStateStore {
+  id        String   @id @db.VarChar(32)
+  stateJson Json     @map("state_json")
+  version   BigInt   @default(1)
+  updatedAt DateTime @default(now()) @map("updated_at")
+
+  @@map("coinedu_state_store")
+}
+
+model CommunityPost {
+  id             String            @id @db.VarChar(64)
+  authorUserId   String            @map("author_user_id") @db.VarChar(64)
+  authorName     String            @map("author_name") @db.VarChar(150)
+  authorUsername String?           @map("author_username") @db.VarChar(40)
+  authorRole     String            @map("author_role") @db.VarChar(32)
+  targetUsername String?           @map("target_username") @db.VarChar(40)
+  courseId       String?           @map("course_id") @db.VarChar(64)
+  courseTitle    String?           @map("course_title") @db.VarChar(200)
+  title          String            @db.VarChar(200)
+  body           String
+  reportsCount   Int               @default(0) @map("reports_count")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+  replies        CommunityReply[]
+  reports        CommunityReport[]
+
+  @@index([createdAt(sort: Desc)])
+  @@map("community_posts")
+}
+
+model CommunityReply {
+  id             String        @id @db.VarChar(64)
+  postId         String        @map("post_id") @db.VarChar(64)
+  authorUserId   String        @map("author_user_id") @db.VarChar(64)
+  authorName     String        @map("author_name") @db.VarChar(150)
+  authorUsername String?       @map("author_username") @db.VarChar(40)
+  authorRole     String        @map("author_role") @db.VarChar(32)
+  body           String
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  post CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+  @@map("community_replies")
+}
+
+model CommunityReport {
+  id             String        @id @db.VarChar(64)
+  postId         String        @map("post_id") @db.VarChar(64)
+  reporterUserId String        @map("reporter_user_id") @db.VarChar(64)
+  reason         String        @db.VarChar(300)
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  post CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@map("community_reports")
+}
+
+model FlashcardMastery {
+  id          String   @id @db.VarChar(64)
+  userId      String   @map("user_id") @db.VarChar(64)
+  courseId    String   @map("course_id") @db.VarChar(64)
+  flashcardId String   @map("flashcard_id") @db.VarChar(64)
+  status      String   @db.VarChar(24)
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, flashcardId])
+  @@index([userId, courseId])
+  @@map("flashcard_mastery")
+}
+
+model EducationalResource {
+  id                 String   @id @db.VarChar(64)
+  categoryId         String   @map("category_id") @db.VarChar(64)
+  title              String   @db.VarChar(200)
+  type               String   @db.VarChar(32)
+  summary            String
+  contentBody        String   @map("content_body")
+  readingTimeMinutes Int      @default(5) @map("reading_time_minutes")
+  isPublished        Boolean  @default(true) @map("is_published")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  @@map("educational_resources")
+}
+
+model GlossaryTerm {
+  id         String @id @db.VarChar(64)
+  term       String @db.VarChar(150)
+  category   String @db.VarChar(120)
+  definition String
+  example    String @default("")
+
+  @@map("glossary_terms")
+}
+
+model LearningEvent {
+  id              String   @id @db.VarChar(64)
+  title           String   @db.VarChar(200)
+  description     String
+  eventType       String   @map("event_type") @db.VarChar(32)
+  scheduledDate   DateTime @map("scheduled_date")
+  durationMinutes Int      @default(60) @map("duration_minutes")
+  joinUrl         String   @default("") @map("join_url")
+  isActive        Boolean  @default(true) @map("is_active")
+
+  @@map("learning_events")
+}
+
+model RevokedToken {
+  signature String   @id @db.VarChar(128)
+  expiresAt DateTime @map("expires_at")
+
+  @@index([expiresAt])
+  @@map("revoked_tokens")
+}
+
+model PasswordResetToken {
+  id              String    @id @db.VarChar(64)
+  userId          String    @map("user_id") @db.VarChar(64)
+  tokenHash       String    @unique @map("token_hash") @db.VarChar(128)
+  expiresAt       DateTime  @map("expires_at")
+  usedAt          DateTime? @map("used_at")
+  createdByUserId String?   @map("created_by_user_id") @db.VarChar(64)
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model PasswordResetRequest {
+  id          String    @id @db.VarChar(64)
+  userId      String    @map("user_id") @db.VarChar(64)
+  email       String    @db.VarChar(255)
+  fullName    String    @map("full_name") @db.VarChar(150)
+  status      String    @default("PENDING") @db.VarChar(24)
+  requestedAt DateTime  @default(now()) @map("requested_at")
+  resolvedAt  DateTime? @map("resolved_at")
+
+  @@index([status, requestedAt(sort: Desc)])
+  @@map("password_reset_requests")
+}
