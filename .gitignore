@@ -10,4 +10,5 @@ coverage/
 !.env.example
 data/*.json
 data/*.tmp
-
+bun.lock
+bun.lockb
