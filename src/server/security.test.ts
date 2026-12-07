@@ -12,6 +12,7 @@ import {
   sanitizeInternalRedirect,
   validateSafeUrl,
   validateDataThumbnailOrUrl,
+  validateProductionSecurityConfig,
 } from './security.ts';
 
 describe('CoinEdu Security Utilities', () => {
@@ -82,5 +83,23 @@ describe('CoinEdu Security Utilities', () => {
     assert.throws(() =>
       validateDataThumbnailOrUrl(`data:image/png;base64,${'A'.repeat(1_600_000)}`)
     );
+  });
+
+  it('requires SESSION_SECRET of at least 32 characters in production and never silently falls back', () => {
+    assert.throws(
+      () => validateProductionSecurityConfig({ NODE_ENV: 'production' }),
+      /SESSION_SECRET is mandatory in production/i
+    );
+    assert.throws(
+      () => validateProductionSecurityConfig({ NODE_ENV: 'production', SESSION_SECRET: 'short_secret_16c' }),
+      /at least 32 characters/i
+    );
+    assert.doesNotThrow(() =>
+      validateProductionSecurityConfig({
+        NODE_ENV: 'production',
+        SESSION_SECRET: 'production_secret_with_at_least_32_characters_ok',
+      })
+    );
+    assert.doesNotThrow(() => validateProductionSecurityConfig({ NODE_ENV: 'development' }));
   });
 });

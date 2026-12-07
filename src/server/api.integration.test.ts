@@ -83,19 +83,14 @@ describe('CoinEdu Isolated End-to-End API, Security, RBAC, Admin & Recovery Inte
     port = await getFreePort();
     baseUrl = `http://127.0.0.1:${port}`;
 
-    const builtServerPath = path.resolve(process.cwd(), 'dist-server/server.js');
-    const builtClientPath = path.resolve(process.cwd(), 'dist/index.html');
-    const usePassengerBundle = fs.existsSync(builtServerPath) && fs.existsSync(builtClientPath);
-
     // Explicitly clear DATABASE_URL and Google secrets so tests never touch production or external services
     const isolatedEnv: NodeJS.ProcessEnv = {
       ...process.env,
       PORT: String(port),
-      NODE_ENV: usePassengerBundle ? 'production' : 'development',
-      ALLOW_LOCAL_FALLBACK: 'true',
+      NODE_ENV: 'development',
       DATABASE_URL: '',
       SESSION_SECRET: 'isolated_test_session_secret_32chars_minimum_ok',
-      INITIAL_ADMIN_BOOTSTRAP_SECRET: 'isolated_bootstrap_secret_test',
+      INITIAL_ADMIN_BOOTSTRAP_SECRET: 'isolated_bootstrap_secret_at_least_32_chars_long',
       INITIAL_ADMIN_EMAIL: '',
       GOOGLE_CLIENT_ID: '',
       GOOGLE_CLIENT_SECRET: '',
@@ -103,19 +98,11 @@ describe('CoinEdu Isolated End-to-End API, Security, RBAC, Admin & Recovery Inte
       COINEDU_TEST_DATA_DIR: tempDataDir,
     };
 
-    if (usePassengerBundle) {
-      child = spawn(process.execPath, ['app.js'], {
-        cwd: process.cwd(),
-        env: isolatedEnv,
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
-    } else {
-      child = spawn(process.execPath, ['--import', 'tsx', 'server.ts'], {
-        cwd: process.cwd(),
-        env: isolatedEnv,
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
-    }
+    child = spawn(process.execPath, ['--import', 'tsx', 'server.ts'], {
+      cwd: process.cwd(),
+      env: isolatedEnv,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
 
     child.stdout?.on('data', (chunk) => {
       serverLogs += chunk.toString();
@@ -150,11 +137,19 @@ describe('CoinEdu Isolated End-to-End API, Security, RBAC, Admin & Recovery Inte
     }
   });
 
-  it('enforces security headers, disables X-Powered-By, returns JSON 404 for unknown API routes, and hides admin email', async () => {
+  it('enforces security headers, disables X-Powered-By, returns accurate /api/health, returns JSON 404 for unknown API routes, and hides admin email', async () => {
     const health = await apiJson(baseUrl, '/api/health');
     assert.equal(health.status, 200);
     assert.equal(health.headers.get('x-powered-by'), null);
     assert.equal(health.headers.get('x-content-type-options'), 'nosniff');
+    assert.deepEqual(health.data, {
+      status: 'ok',
+      database: {
+        provider: 'local-fallback',
+        connected: false,
+        configured: false,
+      },
+    });
 
     const statusRes = await apiJson(baseUrl, '/api/auth/status');
     assert.equal(statusRes.status, 200);
@@ -168,27 +163,39 @@ describe('CoinEdu Isolated End-to-End API, Security, RBAC, Admin & Recovery Inte
     assert.equal(notFound.data.error, 'API endpoint not found.');
   });
 
-  it('allows one-time Super Admin bootstrap and permanently locks bootstrap afterward', async () => {
-    // Reject wrong secret
+  it('allows one-time Super Admin bootstrap with 32+ char secret and permanently locks bootstrap afterward', async () => {
+    // Reject short secret (<32 chars)
+    const shortSecret = await apiJson(baseUrl, '/api/auth/bootstrap-admin', {
+      method: 'POST',
+      body: {
+        fullName: 'Primary Super Admin',
+        email: 'superadmin@coinedu.test',
+        password: 'SuperStrongPassword!2026',
+        bootstrapSecret: 'too_short_secret',
+      },
+    });
+    assert.equal(shortSecret.status, 403);
+
+    // Reject wrong 32+ char secret
     const badSecret = await apiJson(baseUrl, '/api/auth/bootstrap-admin', {
       method: 'POST',
       body: {
         fullName: 'Primary Super Admin',
         email: 'superadmin@coinedu.test',
         password: 'SuperStrongPassword!2026',
-        bootstrapSecret: 'wrong_secret',
+        bootstrapSecret: 'wrong_bootstrap_secret_that_is_over_32_characters_long',
       },
     });
     assert.equal(badSecret.status, 403);
 
-    // Succeed with valid one-time secret
+    // Succeed with valid one-time 32+ char secret
     const created = await apiJson(baseUrl, '/api/auth/bootstrap-admin', {
       method: 'POST',
       body: {
         fullName: 'Primary Super Admin',
         email: 'superadmin@coinedu.test',
         password: 'SuperStrongPassword!2026',
-        bootstrapSecret: 'isolated_bootstrap_secret_test',
+        bootstrapSecret: 'isolated_bootstrap_secret_at_least_32_chars_long',
       },
     });
     assert.equal(created.status, 201);
@@ -203,7 +210,7 @@ describe('CoinEdu Isolated End-to-End API, Security, RBAC, Admin & Recovery Inte
         fullName: 'Rogue Admin',
         email: 'rogue@coinedu.test',
         password: 'RoguePassword!2026',
-        bootstrapSecret: 'isolated_bootstrap_secret_test',
+        bootstrapSecret: 'isolated_bootstrap_secret_at_least_32_chars_long',
       },
     });
     assert.equal(secondAttempt.status, 403);
@@ -516,10 +523,24 @@ describe('CoinEdu Isolated End-to-End API, Security, RBAC, Admin & Recovery Inte
     const dash = await apiJson(baseUrl, '/api/admin/dashboard', { token: superAdminToken });
     assert.equal(dash.status, 200);
     assert.equal(dash.data.courses.some((c: any) => c.id === courseId), false);
-    assert.equal(dash.data.chapters.some((ch: any) => ch.courseId === courseId), false);
-    assert.equal(dash.data.learningContent.some((lc: any) => lc.courseId === courseId), false);
-    assert.equal(dash.data.quizzes.some((q: any) => q.courseId === courseId), false);
-    assert.equal(dash.data.flashcards.some((f: any) => f.courseId === courseId), false);
+    assert.equal(
+      dash.data.courses.some((c: any) => (c.chapters || []).some((ch: any) => ch.courseId === courseId)),
+      false
+    );
+    assert.equal(
+      dash.data.courses.some((c: any) =>
+        (c.chapters || []).some((ch: any) => (ch.contents || []).some((lc: any) => lc.courseId === courseId))
+      ),
+      false
+    );
+    assert.equal(
+      dash.data.courses.some((c: any) => (c.quizzes || []).some((q: any) => q.courseId === courseId)),
+      false
+    );
+    assert.equal(
+      dash.data.courses.some((c: any) => (c.flashcards || []).some((f: any) => f.courseId === courseId)),
+      false
+    );
   });
 
   it('supports Community Report Moderation Queue (report with >200 char reason, dismiss, and delete post)', async () => {

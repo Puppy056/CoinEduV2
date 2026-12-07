@@ -189,28 +189,31 @@ function createMockPgPool(options: {
 }
 
 describe('PostgresUrlAdapter Reliability & Multi-Worker Sync (Mock Pool)', () => {
-  it('fails fast in NODE_ENV=production when DATABASE_URL is missing and ALLOW_LOCAL_FALLBACK is not true', async () => {
+  it('unconditionally fails fast in NODE_ENV=production when DATABASE_URL is missing and reports accurate healthCheck status', async () => {
     const prevEnv = process.env.NODE_ENV;
     const prevUrl = process.env.DATABASE_URL;
-    const prevAllow = process.env.ALLOW_LOCAL_FALLBACK;
 
     try {
       process.env.NODE_ENV = 'production';
       delete process.env.DATABASE_URL;
-      delete process.env.ALLOW_LOCAL_FALLBACK;
 
       const adapter = new PostgresUrlAdapter();
       await assert.rejects(
         () => adapter.initialize(buildMinimalState()),
         /DATABASE_URL is .* in production mode/i
       );
+
+      const disconnectedHealth = await adapter.healthCheck();
+      assert.deepEqual(disconnectedHealth, {
+        provider: 'local-fallback',
+        connected: false,
+        configured: false,
+      });
     } finally {
       if (prevEnv === undefined) delete process.env.NODE_ENV;
       else process.env.NODE_ENV = prevEnv;
       if (prevUrl === undefined) delete process.env.DATABASE_URL;
       else process.env.DATABASE_URL = prevUrl;
-      if (prevAllow === undefined) delete process.env.ALLOW_LOCAL_FALLBACK;
-      else process.env.ALLOW_LOCAL_FALLBACK = prevAllow;
     }
   });
 

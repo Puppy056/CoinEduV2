@@ -110,7 +110,6 @@ export class PostgresUrlAdapter {
     customPool?: PgPoolLike
   ): Promise<RelationalDatabaseState | null> {
     const isProduction = process.env.NODE_ENV === 'production';
-    const allowLocalFallbackInProd = process.env.ALLOW_LOCAL_FALLBACK === 'true';
 
     const config = customPool
       ? {
@@ -125,9 +124,9 @@ export class PostgresUrlAdapter {
     this.configured = config.enabled;
 
     if (!config.enabled) {
-      if (isProduction && !allowLocalFallbackInProd) {
+      if (isProduction) {
         throw new Error(
-          `DATABASE_URL is ${config.redactedLabel} in production mode. Configure a valid PostgreSQL DATABASE_URL (or explicitly set ALLOW_LOCAL_FALLBACK=true for non-production testing).`
+          `DATABASE_URL is ${config.redactedLabel} in production mode. A valid PostgreSQL DATABASE_URL is required in production.`
         );
       }
       console.log(
@@ -210,7 +209,7 @@ export class PostgresUrlAdapter {
       this.isConnected = false;
       this.pool = null;
 
-      if (isProduction && !allowLocalFallbackInProd) {
+      if (isProduction) {
         throw new Error(
           `PostgreSQL connection via DATABASE_URL (${this.redactedLabel}) failed in production: ${msg}.${hint}`
         );

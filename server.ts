@@ -24,6 +24,7 @@ import {
   parseCookieHeader,
   setSessionCookie,
   clearSessionCookie,
+  validateProductionSecurityConfig,
   SESSION_COOKIE_NAME,
 } from './src/server/security.ts';
 import { calculateCourseProgress } from './src/utils/financialCalculators.ts';
@@ -68,8 +69,14 @@ app.use('/api', async (_req: Request, _res: Response, next: NextFunction) => {
 // Read-only health check (no credentials or internal host details exposed)
 app.get('/api/health', async (_req: Request, res: Response) => {
   const database = await dbEngine.getDatabaseHealth();
-  res.json({
-    status: 'ok',
+  const isProd = process.env.NODE_ENV === 'production';
+
+  const isHealthy = isProd
+    ? database.provider === 'postgresql' && database.connected && database.configured
+    : !database.configured || database.connected;
+
+  res.status(isHealthy ? 200 : 503).json({
+    status: isHealthy ? 'ok' : 'degraded',
     database: {
       provider: database.provider,
       connected: database.connected,
@@ -251,10 +258,9 @@ function syncUserIdentityAcrossCommunity(user: UserRecord): void {
 
 app.get('/api/auth/status', (_req: Request, res: Response) => {
   const adminBootstrapped = dbEngine.hasAnySuperAdmin() || dbEngine.hasAnyAdministrator();
-  const requiresBootstrapSecret = Boolean(
-    process.env.INITIAL_ADMIN_BOOTSTRAP_SECRET &&
-      process.env.INITIAL_ADMIN_BOOTSTRAP_SECRET.trim().length > 0
-  );
+  const isProd = process.env.NODE_ENV === 'production';
+  const configuredSecret = process.env.INITIAL_ADMIN_BOOTSTRAP_SECRET?.trim() || '';
+  const requiresBootstrapSecret = isProd || configuredSecret.length > 0;
   res.json({
     adminBootstrapped,
     requiresBootstrapSecret,
@@ -340,9 +346,25 @@ app.post('/api/auth/bootstrap-admin', async (req: Request, res: Response) => {
       return;
     }
 
-    if (configuredSecret) {
-      const a = Buffer.from(suppliedSecret);
-      const b = Buffer.from(configuredSecret);
+    const isProd = process.env.NODE_ENV === 'production';
+    const secretRequired = isProd || configuredSecret.length > 0;
+
+    if (secretRequired) {
+      if (configuredSecret.length < 32) {
+        res.status(503).json({
+          error:
+            'Administrator bootstrap is disabled until INITIAL_ADMIN_BOOTSTRAP_SECRET (at least 32 characters) is configured on the server.',
+        });
+        return;
+      }
+      if (!suppliedSecret || suppliedSecret.length < 32) {
+        res.status(403).json({
+          error: 'A valid INITIAL_ADMIN_BOOTSTRAP_SECRET of at least 32 characters is required.',
+        });
+        return;
+      }
+      const a = Buffer.from(suppliedSecret, 'utf8');
+      const b = Buffer.from(configuredSecret, 'utf8');
       if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
         res.status(403).json({
           error: 'Invalid INITIAL_ADMIN_BOOTSTRAP_SECRET provided.',
@@ -3876,6 +3898,7 @@ app.all('/api/*', (_req: Request, res: Response) => {
 // ============================================================================
 
 async function startServer() {
+  validateProductionSecurityConfig();
   await dbEngine.initialize();
 
   const httpServer = http.createServer(app);

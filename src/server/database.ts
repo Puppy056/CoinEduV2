@@ -964,11 +964,21 @@ class RelationalDatabaseEngine {
     return parsed;
   }
 
+  private shouldPersistLocalFile(): boolean {
+    if (process.env.COINEDU_TEST_DATA_DIR) {
+      return true;
+    }
+    if (process.env.NODE_ENV === 'production') {
+      return false;
+    }
+    if (process.env.PERSIST_LOCAL_JSON === 'true') {
+      return true;
+    }
+    return fs.existsSync(DB_FILE);
+  }
+
   private loadOrSeed(): RelationalDatabaseState {
     try {
-      if (!fs.existsSync(DATA_DIR)) {
-        fs.mkdirSync(DATA_DIR, { recursive: true });
-      }
       if (fs.existsSync(DB_FILE)) {
         const raw = fs.readFileSync(DB_FILE, 'utf8');
         const parsed = JSON.parse(raw) as RelationalDatabaseState;
@@ -980,7 +990,7 @@ class RelationalDatabaseEngine {
       console.error('Database load warning, initializing clean relational store:', err);
     }
     const seeded = createInitialSeedState();
-    if (process.env.NODE_ENV !== 'production') {
+    if (this.shouldPersistLocalFile()) {
       this.persistLocal(seeded);
     }
     return seeded;
@@ -990,7 +1000,7 @@ class RelationalDatabaseEngine {
     const pgState = await pgAdapter.initialize(this.state);
     if (pgState && Array.isArray(pgState.course_categories) && Array.isArray(pgState.courses)) {
       this.state = this.normalizeState(pgState);
-      if (process.env.NODE_ENV !== 'production') {
+      if (this.shouldPersistLocalFile()) {
         this.persistLocal(this.state);
       }
     }
@@ -1017,8 +1027,7 @@ class RelationalDatabaseEngine {
   }
 
   private persistLocal(nextState = this.state): void {
-    // In production with PostgreSQL enabled, PostgreSQL is the sole authoritative store.
-    if (process.env.NODE_ENV === 'production' && pgAdapter.isEnabled()) {
+    if (!this.shouldPersistLocalFile()) {
       return;
     }
     try {

@@ -2053,11 +2053,15 @@ export const AdminBootstrapPage: React.FC = () => {
                   id="adm-secret"
                   type="password"
                   required
+                  minLength={32}
                   value={bootstrapSecret}
                   onChange={(e) => setBootstrapSecret(e.target.value)}
-                  placeholder="Enter configured environment secret"
+                  placeholder="Enter configured 32+ character bootstrap secret"
                   className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900"
                 />
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Required in production (minimum 32 characters). Remove INITIAL_ADMIN_BOOTSTRAP_SECRET from your hosting environment variables after creating the first Super Admin.
+                </p>
               </div>
             )}
 

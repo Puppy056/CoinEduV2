@@ -1,12 +1,33 @@
 import crypto from 'node:crypto';
 import type { Request, Response, NextFunction } from 'express';
 
-// Ephemeral in-memory HMAC secret fallback if SESSION_SECRET is not provided in process.env
+// Ephemeral in-memory HMAC secret fallback for local development and isolated tests only
 let cachedFallbackSecret: string | null = null;
 
-function getRuntimeTokenSecret(): string {
-  const configured = process.env.SESSION_SECRET?.trim() || process.env.JWT_SECRET?.trim();
-  if (configured && configured.length >= 16) {
+export function validateProductionSecurityConfig(env: NodeJS.ProcessEnv = process.env): void {
+  const isProduction = env.NODE_ENV === 'production';
+  const configured = env.SESSION_SECRET?.trim() || env.JWT_SECRET?.trim() || '';
+  if (isProduction && configured.length < 32) {
+    throw new Error(
+      'Fatal configuration error: SESSION_SECRET is mandatory in production and must be at least 32 characters long.'
+    );
+  }
+}
+
+export function getRuntimeTokenSecret(env: NodeJS.ProcessEnv = process.env): string {
+  const isProduction = env.NODE_ENV === 'production';
+  const configured = env.SESSION_SECRET?.trim() || env.JWT_SECRET?.trim() || '';
+
+  if (isProduction) {
+    if (configured.length < 32) {
+      throw new Error(
+        'Fatal configuration error: SESSION_SECRET is mandatory in production and must be at least 32 characters long.'
+      );
+    }
+    return configured;
+  }
+
+  if (configured.length >= 16) {
     return configured;
   }
   if (!cachedFallbackSecret) {
