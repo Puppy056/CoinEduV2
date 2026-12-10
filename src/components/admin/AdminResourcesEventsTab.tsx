@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Calendar, FileText, BookMarked } from 'lucide-react';
+import { SectionScroller } from '../SectionScroller';
 import type {
   CourseCategory,
   EducationalResource,
@@ -200,43 +200,18 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setSubSection('events')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
-            subSection === 'events'
-              ? 'bg-[#0A1124] text-white'
-              : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-          }`}
-        >
-          <Calendar className="h-3.5 w-3.5" />
-          <span>Live Learning Events ({events.length})</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setSubSection('resources')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
-            subSection === 'resources'
-              ? 'bg-[#0A1124] text-white'
-              : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-          }`}
-        >
-          <FileText className="h-3.5 w-3.5" />
-          <span>Educational Resources ({resources.length})</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setSubSection('glossary')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
-            subSection === 'glossary'
-              ? 'bg-[#0A1124] text-white'
-              : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-          }`}
-        >
-          <BookMarked className="h-3.5 w-3.5" />
-          <span>Financial Glossary ({glossary.length})</span>
-        </button>
+      <div className="flex justify-center sm:justify-start">
+        <SectionScroller
+          items={[
+            { id: 'events' as const, label: `Live Learning Events (${events.length})` },
+            { id: 'resources' as const, label: `Educational Resources (${resources.length})` },
+            { id: 'glossary' as const, label: `Financial Glossary (${glossary.length})` },
+          ]}
+          activeId={subSection}
+          onChange={setSubSection}
+          prevAriaLabel="Previous resources section"
+          nextAriaLabel="Next resources section"
+        />
       </div>
 
       {/* LIVE LEARNING EVENTS */}

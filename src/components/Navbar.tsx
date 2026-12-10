@@ -5,26 +5,22 @@ import {
   Menu,
   X,
   ShieldCheck,
-  GraduationCap,
   LogOut,
+  Home,
   BookOpen,
-  Award,
-  Bookmark,
+  Gamepad2,
+  Compass,
+  User,
   Settings,
   Calculator,
   FileText,
-  Compass,
-  Activity,
-  MessageSquare,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { PWAInstallButton } from '../utils/pwa';
 import { BrandLogo } from './BrandLogo';
 
 export const Navbar: React.FC = () => {
-  const { user, overview, logout, soundEnabled, toggleSound } = useAuth();
+  const { user, overview, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -34,60 +30,51 @@ export const Navbar: React.FC = () => {
 
   const navItems = [
     { label: 'Home', path: '/' },
-    { label: 'Courses', path: '/courses' },
-    { label: 'Financial Tools', path: '/tools' },
-    { label: 'Resources', path: '/resources' },
+    { label: 'Explore', path: '/explore' },
     { label: 'About', path: '/about' },
   ];
 
   const studentMenuItems = [
     {
-      id: 'overview',
-      label: 'My Learning & Progress',
-      description: 'Enrolled courses and completion tracking',
-      to: '/student?tab=overview',
+      id: 'home',
+      label: 'Home',
+      description: 'Continue learning, daily challenge & coins',
+      to: '/student?tab=home',
+      icon: Home,
+    },
+    {
+      id: 'learn',
+      label: 'Learn',
+      description: 'Enrolled courses & structured chapters',
+      to: '/student?tab=learn',
       icon: BookOpen,
     },
     {
-      id: 'catalogue',
-      label: 'Browse & Enrol in Courses',
-      description: 'Explore and join free financial courses',
-      to: '/courses',
+      id: 'play',
+      label: 'Play',
+      description: 'Daily challenges, quizzes & flashcards',
+      to: '/student?tab=play',
+      icon: Gamepad2,
+    },
+    {
+      id: 'explore',
+      label: 'Explore',
+      description: 'Calculators, glossary, guides & community',
+      to: '/student?tab=explore',
       icon: Compass,
     },
     {
-      id: 'activity',
-      label: 'Activity',
-      description: 'Recently added courses on CoinEdu',
-      to: '/student?tab=activity',
-      icon: Activity,
-    },
-    {
-      id: 'community',
-      label: 'Community',
-      description: 'Ask questions and discuss with students & admins',
-      to: '/student?tab=community',
-      icon: MessageSquare,
-    },
-    {
-      id: 'performance',
-      label: 'Quiz Scores & History',
-      description: 'Review past quiz attempts and grades',
-      to: '/student?tab=performance',
-      icon: Award,
-    },
-    {
-      id: 'saved',
-      label: 'Saved Favourites',
-      description: 'Bookmarked courses and reading guides',
-      to: '/student?tab=saved',
-      icon: Bookmark,
+      id: 'profile',
+      label: 'Profile',
+      description: 'Coins, level, achievements & saved items',
+      to: '/student?tab=profile',
+      icon: User,
     },
     {
       id: 'settings',
-      label: 'Profile & Account Settings',
-      description: 'Manage personal details and password',
-      to: '/student?tab=settings',
+      label: 'Settings',
+      description: 'Profile, password, audio & read-aloud',
+      to: '/settings',
       icon: Settings,
     },
   ];
@@ -107,11 +94,19 @@ export const Navbar: React.FC = () => {
 
   const currentStudentTab =
     location.pathname === '/student'
-      ? new URLSearchParams(location.search).get('tab') || 'overview'
+      ? new URLSearchParams(location.search).get('tab') || 'home'
       : null;
 
   const isActive = (path: string) => {
     if (path === '/') return location.pathname === '/';
+    if (path === '/explore') {
+      return (
+        location.pathname.startsWith('/explore') ||
+        location.pathname.startsWith('/courses') ||
+        location.pathname.startsWith('/tools') ||
+        location.pathname.startsWith('/resources')
+      );
+    }
     return location.pathname.startsWith(path);
   };
 
@@ -172,34 +167,20 @@ export const Navbar: React.FC = () => {
 
           {/* Zone 3: Portal Actions */}
           <div className="hidden md:flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={toggleSound}
-              aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
-              aria-pressed={soundEnabled}
-              title={soundEnabled ? 'Sound effects: On' : 'Sound effects: Off'}
-              className={`inline-flex items-center justify-center rounded-lg border p-2 transition-all active:scale-95 shrink-0 ${
-                soundEnabled
-                  ? 'border-slate-700 text-cyan-400 hover:bg-slate-800'
-                  : 'border-slate-800 text-slate-500 hover:bg-slate-800 hover:text-slate-300'
-              }`}
-            >
-              {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            </button>
             <PWAInstallButton />
             {!user ? (
               <>
                 <Link
                   to="/login"
-                  className="px-3.5 py-2 text-xs font-medium text-slate-200 hover:text-white transition-colors whitespace-nowrap shrink-0"
+                  className="px-3.5 py-2 text-xs font-semibold text-slate-200 hover:text-white transition-colors whitespace-nowrap shrink-0"
                 >
-                  Login
+                  Sign In
                 </Link>
                 <Link
                   to="/register"
-                  className="rounded-lg bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400 transition-all active:scale-[0.98] whitespace-nowrap shrink-0"
+                  className="rounded-lg bg-cyan-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-300 transition-all active:scale-[0.98] whitespace-nowrap shrink-0"
                 >
-                  Register
+                  Get Started
                 </Link>
               </>
             ) : (
@@ -213,13 +194,6 @@ export const Navbar: React.FC = () => {
                     Admin Portal
                   </Link>
                 )}
-                <Link
-                  to="/student"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400 transition-all active:scale-[0.98] whitespace-nowrap shrink-0"
-                >
-                  <GraduationCap className="h-3.5 w-3.5" />
-                  Student Portal
-                </Link>
                 <button
                   type="button"
                   onClick={() => setStudentDrawerOpen(true)}
@@ -235,15 +209,6 @@ export const Navbar: React.FC = () => {
 
           {/* Mobile controls */}
           <div className="flex items-center gap-1.5 md:hidden">
-            <button
-              type="button"
-              onClick={toggleSound}
-              aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
-              aria-pressed={soundEnabled}
-              className="inline-flex items-center justify-center rounded-lg p-2 text-slate-300 hover:bg-slate-800 hover:text-white"
-            >
-              {soundEnabled ? <Volume2 className="h-5 w-5 text-cyan-400" /> : <VolumeX className="h-5 w-5 text-slate-500" />}
-            </button>
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -286,19 +251,42 @@ export const Navbar: React.FC = () => {
               <div className="mt-4 border-t border-slate-800 pt-4 flex flex-col gap-2">
                 {!user ? (
                   <>
+                    <div className="mb-2 flex flex-wrap gap-2 px-1">
+                      <Link
+                        to="/courses"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="rounded-lg border border-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white"
+                      >
+                        Courses
+                      </Link>
+                      <Link
+                        to="/tools"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="rounded-lg border border-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white"
+                      >
+                        Calculators
+                      </Link>
+                      <Link
+                        to="/resources"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="rounded-lg border border-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white"
+                      >
+                        Guides & Glossary
+                      </Link>
+                    </div>
                     <Link
                       to="/login"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="w-full rounded-lg border border-slate-700 py-2.5 text-center text-sm font-medium text-white hover:bg-slate-800"
+                      className="w-full rounded-lg border border-slate-700 py-2.5 text-center text-sm font-semibold text-white hover:bg-slate-800"
                     >
-                      Login
+                      Sign In
                     </Link>
                     <Link
                       to="/register"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="w-full rounded-lg bg-cyan-500 py-2.5 text-center text-sm font-semibold text-slate-950 hover:bg-cyan-400"
+                      className="w-full rounded-lg bg-cyan-400 py-2.5 text-center text-sm font-bold text-slate-950 hover:bg-cyan-300"
                     >
-                      Register Free Student Account
+                      Get Started
                     </Link>
                   </>
                 ) : (
@@ -314,7 +302,9 @@ export const Navbar: React.FC = () => {
                       const active =
                         item.to === '/courses'
                           ? location.pathname === '/courses'
-                          : currentStudentTab === item.id;
+                          : item.to === '/settings'
+                            ? location.pathname === '/settings'
+                            : currentStudentTab === item.id;
                       return (
                         <Link
                           key={item.id}
@@ -419,7 +409,9 @@ export const Navbar: React.FC = () => {
                     const active =
                       item.to === '/courses'
                         ? location.pathname === '/courses'
-                        : currentStudentTab === item.id;
+                        : item.to === '/settings'
+                          ? location.pathname === '/settings'
+                          : currentStudentTab === item.id;
                     return (
                       <button
                         key={item.id}
@@ -481,26 +473,8 @@ export const Navbar: React.FC = () => {
               </div>
             </div>
 
-            {/* Drawer Footer: Sound Preference + Logout */}
-            <div className="border-t border-slate-800 p-4 space-y-2.5">
-              <button
-                type="button"
-                onClick={toggleSound}
-                aria-pressed={soundEnabled}
-                className="flex w-full items-center justify-between rounded-xl border border-slate-800 bg-slate-900/60 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-900 transition-colors"
-              >
-                <span className="inline-flex items-center gap-2">
-                  {soundEnabled ? (
-                    <Volume2 className="h-4 w-4 text-cyan-400" />
-                  ) : (
-                    <VolumeX className="h-4 w-4 text-slate-500" />
-                  )}
-                  <span>Sound Effects</span>
-                </span>
-                <span className={soundEnabled ? 'font-semibold text-cyan-400' : 'text-slate-500'}>
-                  {soundEnabled ? 'On' : 'Off'}
-                </span>
-              </button>
+            {/* Drawer Footer: Logout */}
+            <div className="border-t border-slate-800 p-4">
               <button
                 type="button"
                 onClick={handleLogout}

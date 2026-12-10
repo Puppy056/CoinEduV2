@@ -13,7 +13,9 @@ import {
   isSoundEnabled,
   setSoundEnabled,
   playSoundEffect,
+  stopBackgroundMusic,
 } from '../utils/soundEffects';
+import { speechController } from '../utils/textToSpeech';
 
 export interface PublicCourseSummary extends Course {
   categoryName: string;
@@ -396,6 +398,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {
       // Ignore network errors on logout cleanup
     } finally {
+      stopBackgroundMusic();
+      speechController.stop();
       pendingWelcomeRef.current = null;
       setWelcomeBanner(null);
       setToken(null);

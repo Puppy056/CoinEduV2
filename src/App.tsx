@@ -6,7 +6,7 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig } from 'motion/react';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { WelcomeOverlay } from './components/WelcomeOverlay';
@@ -14,6 +14,8 @@ import { SessionEntryBlur } from './components/SessionEntryBlur';
 import { ProfileCompletionModal } from './components/ProfileCompletionModal';
 import { PageTransition } from './components/MotionPrimitives';
 import { OfflineIndicator } from './utils/pwa';
+import { syncMusicForRoute, SOUND_PREF_CHANGED_EVENT } from './utils/soundEffects';
+import { speechController } from './utils/textToSpeech';
 import {
   HomePage,
   CoursesPage,
@@ -31,13 +33,29 @@ import { FinancialToolsPage } from './pages/FinancialToolsPage';
 import { StudentDashboardPage, CoursePlayerPage } from './pages/StudentPortal';
 import { AdminPortalPage } from './pages/AdminPortal';
 import { PrivacyPolicyPage, TermsOfServicePage } from './pages/LegalPages';
+import { SettingsPage } from './pages/SettingsPage';
+import { ExplorePage } from './pages/ExplorePage';
 
 const AnimatedRoutes: React.FC = () => {
   const location = useLocation();
+  const { user } = useAuth();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
+    // Stop any active read-aloud speech when navigating between pages
+    speechController.stop();
   }, [location.pathname]);
+
+  useEffect(() => {
+    const isAuthenticated = Boolean(user);
+    syncMusicForRoute(location.pathname, isAuthenticated);
+
+    const handlePrefChange = () => {
+      syncMusicForRoute(location.pathname, Boolean(user));
+    };
+    window.addEventListener(SOUND_PREF_CHANGED_EVENT, handlePrefChange);
+    return () => window.removeEventListener(SOUND_PREF_CHANGED_EVENT, handlePrefChange);
+  }, [location.pathname, user]);
 
   return (
     <AnimatePresence mode="wait">
@@ -48,6 +66,14 @@ const AnimatedRoutes: React.FC = () => {
           element={
             <PageTransition>
               <HomePage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/explore"
+          element={
+            <PageTransition>
+              <ExplorePage />
             </PageTransition>
           }
         />
@@ -172,6 +198,16 @@ const AnimatedRoutes: React.FC = () => {
           element={
             <PageTransition>
               <AdminBootstrapPage />
+            </PageTransition>
+          }
+        />
+
+        {/* Authenticated Account Settings (Students & Admins) */}
+        <Route
+          path="/settings"
+          element={
+            <PageTransition>
+              <SettingsPage />
             </PageTransition>
           }
         />

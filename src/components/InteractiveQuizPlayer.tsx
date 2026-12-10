@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { AnimatedNumber } from './MotionPrimitives';
+import { SpeakButton } from './ReadAloudBar';
 import { playSoundEffect } from '../utils/soundEffects';
 import type { Quiz, QuizAttempt } from '../types/models';
 
@@ -91,9 +92,9 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
       setQuizResult(data as QuizAttemptResult);
       setTimedMode(false);
       if (data.passed) {
-        playSoundEffect('quizComplete');
+        playSoundEffect('quizPass');
       } else {
-        playSoundEffect('success');
+        playSoundEffect('completeAction');
       }
       if (onAttemptCompleted && data.attempt) {
         onAttemptCompleted(data.attempt as QuizAttempt);
@@ -387,11 +388,18 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                 className="rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4"
               >
-                <div className="flex items-center justify-between text-xs text-slate-500">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                   <span className="font-mono font-semibold text-cyan-700">
                     Question {String(questionIdx + 1).padStart(2, '0')}
                   </span>
-                  <span className="font-mono tabular-nums">{currentQuestion.marks} Marks</span>
+                  <div className="flex items-center gap-2">
+                    <SpeakButton
+                      sessionId={`quiz-q-${currentQuestion.id}`}
+                      text={`${currentQuestion.questionText}. ${currentQuestion.answers.map((a, i) => `Option ${i + 1}: ${a.answerText}`).join('. ')}`}
+                      label="Read Question"
+                    />
+                    <span className="font-mono tabular-nums">{currentQuestion.marks} Marks</span>
+                  </div>
                 </div>
 
                 <p className="text-base font-bold text-slate-900 leading-snug">
@@ -437,6 +445,7 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
                             disabled={Boolean(checked)}
                             onChange={() => {
                               setError(null);
+                              playSoundEffect('selectAnswer');
                               setSelectedAnswers((prev) => ({
                                 ...prev,
                                 [currentQuestion.id]: ans.id,
@@ -478,19 +487,28 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
                           : 'border-red-200 bg-red-50/80 text-red-950'
                       }`}
                     >
-                      <p className="flex items-center gap-1.5 font-bold">
-                        {checkedMap[currentQuestion.id].isCorrect ? (
-                          <>
-                            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                            <span>Correct Answer!</span>
-                          </>
-                        ) : (
-                          <>
-                            <XCircle className="h-4 w-4 text-red-600" />
-                            <span>Not quite right — review the concept below.</span>
-                          </>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="flex items-center gap-1.5 font-bold">
+                          {checkedMap[currentQuestion.id].isCorrect ? (
+                            <>
+                              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                              <span>Correct Answer!</span>
+                            </>
+                          ) : (
+                            <>
+                              <XCircle className="h-4 w-4 text-red-600" />
+                              <span>Not quite right — review the concept below.</span>
+                            </>
+                          )}
+                        </p>
+                        {checkedMap[currentQuestion.id].explanation && (
+                          <SpeakButton
+                            sessionId={`quiz-exp-${currentQuestion.id}`}
+                            text={checkedMap[currentQuestion.id].explanation}
+                            label="Read Explanation"
+                          />
                         )}
-                      </p>
+                      </div>
                       {checkedMap[currentQuestion.id].explanation && (
                         <p className="leading-relaxed opacity-90">
                           {checkedMap[currentQuestion.id].explanation}

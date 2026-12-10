@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ShieldCheck,
   FileText,
@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   BookOpen,
   ArrowUpRight,
+  Users,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 
@@ -23,6 +24,7 @@ interface TocSection {
 }
 
 const PRIVACY_SECTIONS: TocSection[] = [
+  { id: 'youth-safety', number: '00', title: 'Privacy & Safety for Young Learners & Parents' },
   { id: 'overview', number: '01', title: 'About CoinEdu & Scope of This Policy' },
   { id: 'information-collected', number: '02', title: 'Information We Collect' },
   { id: 'automatic-collection', number: '03', title: 'Information Collected Automatically' },
@@ -126,6 +128,15 @@ export const EducationalDisclaimerBanner: React.FC<{ compact?: boolean }> = ({ c
 };
 
 export const PrivacyPolicyPage: React.FC = () => {
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) return;
+    const targetId = hash.replace('#', '');
+    const timer = window.setTimeout(() => scrollToSection(targetId), 120);
+    return () => window.clearTimeout(timer);
+  }, [hash]);
+
   return (
     <div className="bg-slate-50 pb-20">
       {/* Hero Header */}
@@ -164,6 +175,34 @@ export const PrivacyPolicyPage: React.FC = () => {
       </section>
 
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+        {/* Plain-Language Summary (At a Glance) */}
+        <section
+          aria-label="Plain-language privacy summary"
+          className="mb-6 rounded-2xl border border-cyan-200 bg-white p-6 shadow-2xs"
+        >
+          <h2 className="font-display text-lg font-bold text-slate-900">
+            Your privacy on CoinEdu, in simple terms
+          </h2>
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs text-slate-700 leading-relaxed">
+            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
+              <p className="font-bold text-slate-900">Browse without an account</p>
+              <p className="mt-1">All calculators, guides, glossary terms, and course outlines work without signing up.</p>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
+              <p className="font-bold text-slate-900">Minimal account info</p>
+              <p className="mt-1">If you join, we only keep your name, email, chosen @username, and learning progress.</p>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
+              <p className="font-bold text-slate-900">Zero data selling or ads</p>
+              <p className="mt-1">We never sell personal data or run third-party advertising trackers on students.</p>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
+              <p className="font-bold text-slate-900">You stay in control</p>
+              <p className="mt-1">Update your profile anytime or email support@coinedu.in to delete your account.</p>
+            </div>
+          </div>
+        </section>
+
         <EducationalDisclaimerBanner />
 
         {/* Key Privacy Commitments */}
@@ -236,6 +275,42 @@ export const PrivacyPolicyPage: React.FC = () => {
 
           {/* Policy Content */}
           <div className="space-y-6 lg:col-span-8">
+            <section
+              id="youth-safety"
+              className="scroll-mt-24 rounded-2xl border border-cyan-200 bg-cyan-50/40 p-6 sm:p-8 shadow-2xs"
+            >
+              <div className="flex items-center gap-2 text-xs font-bold text-cyan-800">
+                <Users className="h-4 w-4" />
+                <span>PRIVACY & SAFETY FOR YOUNG LEARNERS & PARENTS</span>
+              </div>
+              <h2 className="mt-1.5 text-lg sm:text-xl font-bold text-slate-900">
+                Safe, transparent learning for teenagers (15–21) and families
+              </h2>
+              <div className="mt-3 space-y-3 text-sm text-slate-700 leading-relaxed">
+                <p>
+                  Because many CoinEdu learners are high school and college students, we build privacy and safety into the platform from the start:
+                </p>
+                <ul className="list-disc pl-5 space-y-2">
+                  <li>
+                    <strong>Under-18 Protections:</strong> Learners under 18 can freely explore our public lessons, calculators, and glossary without registering. Creating a student account under age 18 should be done with a parent or legal guardian’s knowledge and consent (see Section 13 below).
+                  </li>
+                  <li>
+                    <strong>No Profiling or Targeted Ads:</strong> CoinEdu never builds advertising profiles, runs behavioral tracking cookies, or shares student accounts with brokers or promotional marketers.
+                  </li>
+                  <li>
+                    <strong>Controlled Community Identity:</strong> Your email address is never shown publicly in Community Q&A, and every post includes reporting and admin moderation safeguards.
+                  </li>
+                  <li>
+                    <strong>Parent & Guardian Requests:</strong> Parents or guardians with questions—or who wish to review or delete a minor’s account—can email{' '}
+                    <a href="mailto:support@coinedu.in" className="font-semibold text-cyan-800 underline">
+                      support@coinedu.in
+                    </a>{' '}
+                    for prompt assistance.
+                  </li>
+                </ul>
+              </div>
+            </section>
+
             <section id="overview" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-700">
                 <span>SECTION 01</span>
@@ -622,6 +697,15 @@ export const PrivacyPolicyPage: React.FC = () => {
 };
 
 export const TermsOfServicePage: React.FC = () => {
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) return;
+    const targetId = hash.replace('#', '');
+    const timer = window.setTimeout(() => scrollToSection(targetId), 120);
+    return () => window.clearTimeout(timer);
+  }, [hash]);
+
   return (
     <div className="bg-slate-50 pb-20">
       {/* Hero Header */}
@@ -660,6 +744,34 @@ export const TermsOfServicePage: React.FC = () => {
       </section>
 
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+        {/* Plain-Language Summary (At a Glance) */}
+        <section
+          aria-label="Plain-language terms summary"
+          className="mb-6 rounded-2xl border border-cyan-200 bg-white p-6 shadow-2xs"
+        >
+          <h2 className="font-display text-lg font-bold text-slate-900">
+            The key rules for using CoinEdu
+          </h2>
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs text-slate-700 leading-relaxed">
+            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
+              <p className="font-bold text-slate-900">Education only</p>
+              <p className="mt-1">Courses and calculators teach concepts—they are never personalized financial or investment advice.</p>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
+              <p className="font-bold text-slate-900">Respectful community</p>
+              <p className="mt-1">Ask honest questions and help peers—no spam, financial scams, or abusive behavior.</p>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
+              <p className="font-bold text-slate-900">Keep your login safe</p>
+              <p className="mt-1">Use accurate account info and never share your password or reset links with others.</p>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
+              <p className="font-bold text-slate-900">Fair content use</p>
+              <p className="mt-1">Use CoinEdu lessons for personal learning—do not copy or resell platform materials.</p>
+            </div>
+          </div>
+        </section>
+
         <EducationalDisclaimerBanner />
 
         {/* Main Layout: Table of Contents + Document Body */}

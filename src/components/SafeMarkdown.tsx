@@ -3,6 +3,25 @@ import React from 'react';
 interface SafeMarkdownProps {
   content: string;
   className?: string;
+  activeSpeechText?: string | null;
+}
+
+function normalizeForMatch(value: string): string {
+  return value
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function blockContainsActiveSpeech(rawBlock: string, activeSpeechText?: string | null): boolean {
+  if (!activeSpeechText) return false;
+  const needle = normalizeForMatch(activeSpeechText);
+  if (needle.length < 8) return false;
+  const hay = normalizeForMatch(rawBlock);
+  return hay.includes(needle) || needle.includes(hay);
 }
 
 /**
@@ -70,7 +89,11 @@ function parseTableCells(line: string): string[] {
  * Supports headings (#, ##, ###), unordered lists (- / *), ordered lists (1.),
  * Markdown tables, horizontal rules, and paragraphs with bold/italic/code inline styling.
  */
-export const SafeMarkdown: React.FC<SafeMarkdownProps> = ({ content, className = '' }) => {
+export const SafeMarkdown: React.FC<SafeMarkdownProps> = ({
+  content,
+  className = '',
+  activeSpeechText = null,
+}) => {
   const lines = (content || '').replace(/\r\n/g, '\n').split('\n');
   const blocks: React.ReactNode[] = [];
 
@@ -99,21 +122,24 @@ export const SafeMarkdown: React.FC<SafeMarkdownProps> = ({ content, className =
       const level = headingMatch[1].length;
       const headingText = headingMatch[2].trim();
       const k = `h-${blockKey++}`;
+      const spokenHighlight = blockContainsActiveSpeech(headingText, activeSpeechText)
+        ? 'rounded-lg bg-cyan-50 px-2 py-1 ring-1 ring-cyan-300/70 transition-colors'
+        : '';
       if (level === 1) {
         blocks.push(
-          <h2 key={k} className="mt-5 mb-2 text-xl font-bold text-slate-900">
+          <h2 key={k} className={`mt-5 mb-2 text-xl font-bold text-slate-900 ${spokenHighlight}`}>
             {renderInline(headingText, k)}
           </h2>
         );
       } else if (level === 2) {
         blocks.push(
-          <h3 key={k} className="mt-4 mb-2 text-base font-bold text-slate-900">
+          <h3 key={k} className={`mt-4 mb-2 text-base font-bold text-slate-900 ${spokenHighlight}`}>
             {renderInline(headingText, k)}
           </h3>
         );
       } else {
         blocks.push(
-          <h4 key={k} className="mt-3 mb-1.5 text-sm font-bold text-slate-800">
+          <h4 key={k} className={`mt-3 mb-1.5 text-sm font-bold text-slate-800 ${spokenHighlight}`}>
             {renderInline(headingText, k)}
           </h4>
         );
@@ -171,11 +197,16 @@ export const SafeMarkdown: React.FC<SafeMarkdownProps> = ({ content, className =
       const k = `ul-${blockKey++}`;
       blocks.push(
         <ul key={k} className="my-2.5 list-disc space-y-1.5 pl-5 text-sm text-slate-800">
-          {items.map((item, idx) => (
-            <li key={`${k}-li-${idx}`} className="leading-relaxed">
-              {renderInline(item, `${k}-li-${idx}`)}
-            </li>
-          ))}
+          {items.map((item, idx) => {
+            const hl = blockContainsActiveSpeech(item, activeSpeechText)
+              ? 'rounded bg-cyan-50 px-1.5 py-0.5 ring-1 ring-cyan-300/70 transition-colors'
+              : '';
+            return (
+              <li key={`${k}-li-${idx}`} className={`leading-relaxed ${hl}`}>
+                {renderInline(item, `${k}-li-${idx}`)}
+              </li>
+            );
+          })}
         </ul>
       );
       continue;
@@ -191,11 +222,16 @@ export const SafeMarkdown: React.FC<SafeMarkdownProps> = ({ content, className =
       const k = `ol-${blockKey++}`;
       blocks.push(
         <ol key={k} className="my-2.5 list-decimal space-y-1.5 pl-5 text-sm text-slate-800">
-          {items.map((item, idx) => (
-            <li key={`${k}-li-${idx}`} className="leading-relaxed">
-              {renderInline(item, `${k}-li-${idx}`)}
-            </li>
-          ))}
+          {items.map((item, idx) => {
+            const hl = blockContainsActiveSpeech(item, activeSpeechText)
+              ? 'rounded bg-cyan-50 px-1.5 py-0.5 ring-1 ring-cyan-300/70 transition-colors'
+              : '';
+            return (
+              <li key={`${k}-li-${idx}`} className={`leading-relaxed ${hl}`}>
+                {renderInline(item, `${k}-li-${idx}`)}
+              </li>
+            );
+          })}
         </ol>
       );
       continue;
@@ -215,10 +251,14 @@ export const SafeMarkdown: React.FC<SafeMarkdownProps> = ({ content, className =
       paraLines.push(lines[i].trim());
       i++;
     }
+    const paraJoined = paraLines.join(' ');
     const k = `p-${blockKey++}`;
+    const hl = blockContainsActiveSpeech(paraJoined, activeSpeechText)
+      ? 'rounded-lg bg-cyan-50 px-2.5 py-1.5 ring-1 ring-cyan-300/70 transition-colors'
+      : '';
     blocks.push(
-      <p key={k} className="text-sm text-slate-800 leading-relaxed">
-        {renderInline(paraLines.join(' '), k)}
+      <p key={k} className={`text-sm text-slate-800 leading-relaxed ${hl}`}>
+        {renderInline(paraJoined, k)}
       </p>
     );
   }
