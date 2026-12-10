@@ -1372,6 +1372,7 @@ export const RegisterPage: React.FC = () => {
   }>({ checking: false, available: null, error: null });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [acceptedLegal, setAcceptedLegal] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -1438,6 +1439,10 @@ export const RegisterPage: React.FC = () => {
       setError(localUsername.error || 'Please choose a valid username.');
       return;
     }
+    if (!acceptedLegal) {
+      setError('Please confirm that you agree to the CoinEdu Terms of Service and Privacy Policy.');
+      return;
+    }
     try {
       setSubmitting(true);
       const res = await fetch('/api/auth/register', {
@@ -1494,8 +1499,16 @@ export const RegisterPage: React.FC = () => {
           onError={(msg) => setError(msg || null)}
           onLoadingChange={setGoogleLoading}
         />
-        <p className="mt-1.5 text-[11px] text-slate-500 text-center">
-          New Google students will choose their own CoinEdu Full Name & @username right after sign-in.
+        <p className="mt-1.5 text-[11px] text-slate-500 text-center leading-relaxed">
+          New Google students will choose their own CoinEdu Full Name & @username right after sign-in. By continuing with Google, you agree to CoinEdu’s{' '}
+          <Link to="/terms-of-service" className="font-semibold text-cyan-700 hover:underline">
+            Terms of Service
+          </Link>{' '}
+          and{' '}
+          <Link to="/privacy-policy" className="font-semibold text-cyan-700 hover:underline">
+            Privacy Policy
+          </Link>
+          .
         </p>
       </div>
 
@@ -1593,6 +1606,36 @@ export const RegisterPage: React.FC = () => {
               placeholder="At least 8 characters"
               className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-cyan-600 focus:outline-none"
             />
+          </div>
+
+          <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-3">
+            <label htmlFor="reg-legal-consent" className="flex items-start gap-2.5 cursor-pointer">
+              <input
+                id="reg-legal-consent"
+                type="checkbox"
+                required
+                checked={acceptedLegal}
+                onChange={(e) => setAcceptedLegal(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500"
+              />
+              <span className="text-xs leading-relaxed text-slate-600">
+                I have read and agree to CoinEdu’s{' '}
+                <Link
+                  to="/terms-of-service"
+                  className="font-semibold text-cyan-700 hover:underline"
+                >
+                  Terms of Service
+                </Link>{' '}
+                and{' '}
+                <Link
+                  to="/privacy-policy"
+                  className="font-semibold text-cyan-700 hover:underline"
+                >
+                  Privacy Policy
+                </Link>
+                , and I understand that CoinEdu provides educational content only and does not offer financial, investment, or trading advice.
+              </span>
+            </label>
           </div>
 
           <button

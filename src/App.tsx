@@ -30,6 +30,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { FinancialToolsPage } from './pages/FinancialToolsPage';
 import { StudentDashboardPage, CoursePlayerPage } from './pages/StudentPortal';
 import { AdminPortalPage } from './pages/AdminPortal';
+import { PrivacyPolicyPage, TermsOfServicePage } from './pages/LegalPages';
 
 const AnimatedRoutes: React.FC = () => {
   const location = useLocation();
@@ -87,6 +88,22 @@ const AnimatedRoutes: React.FC = () => {
           element={
             <PageTransition>
               <AboutPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/privacy-policy"
+          element={
+            <PageTransition>
+              <PrivacyPolicyPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/terms-of-service"
+          element={
+            <PageTransition>
+              <TermsOfServicePage />
             </PageTransition>
           }
         />

@@ -378,7 +378,7 @@ export function setSessionCookie(req: Request, res: Response, token: string): vo
     secure ? 'SameSite=None' : 'SameSite=Lax',
   ];
   if (secure) {
-    parts.push('Secure', 'Partitioned');
+    parts.push('Secure');
   }
   res.append('Set-Cookie', parts.join('; '));
 }
@@ -393,7 +393,7 @@ export function clearSessionCookie(req: Request, res: Response): void {
     secure ? 'SameSite=None' : 'SameSite=Lax',
   ];
   if (secure) {
-    parts.push('Secure', 'Partitioned');
+    parts.push('Secure');
   }
   res.append('Set-Cookie', parts.join('; '));
 }

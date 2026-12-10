@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, AlertCircle, UserCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -17,6 +18,7 @@ export const ProfileCompletionModal: React.FC = () => {
   // Never prefill from Google; keep empty if missing, or preserve existing student name if only username is missing
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [username, setUsername] = useState(user?.username || '');
+  const [acceptedLegal, setAcceptedLegal] = useState(false);
   const [usernameStatus, setUsernameStatus] = useState<{
     checking: boolean;
     available: boolean | null;
@@ -29,6 +31,7 @@ export const ProfileCompletionModal: React.FC = () => {
     if (needsCompletion && user) {
       setFullName(user.fullName || '');
       setUsername(user.username || '');
+      setAcceptedLegal(false);
       setFormError('');
     }
   }, [needsCompletion, user?.id]);
@@ -86,6 +89,11 @@ export const ProfileCompletionModal: React.FC = () => {
     const check = validateUsername(username);
     if (!check.valid) {
       setFormError(check.error || 'Please choose a valid username.');
+      return;
+    }
+
+    if (!acceptedLegal) {
+      setFormError('Please agree to CoinEdu’s Terms of Service and Privacy Policy to continue.');
       return;
     }
 
@@ -210,6 +218,40 @@ export const ProfileCompletionModal: React.FC = () => {
                     {usernameStatus.error}
                   </p>
                 )}
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3">
+                <label htmlFor="complete-legal-consent" className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    id="complete-legal-consent"
+                    type="checkbox"
+                    required
+                    checked={acceptedLegal}
+                    onChange={(e) => setAcceptedLegal(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500"
+                  />
+                  <span className="text-xs leading-relaxed text-slate-600">
+                    I agree to CoinEdu’s{' '}
+                    <Link
+                      to="/terms-of-service"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-cyan-700 hover:underline"
+                    >
+                      Terms of Service
+                    </Link>{' '}
+                    and{' '}
+                    <Link
+                      to="/privacy-policy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-cyan-700 hover:underline"
+                    >
+                      Privacy Policy
+                    </Link>
+                    , and acknowledge that CoinEdu is an educational platform only.
+                  </span>
+                </label>
               </div>
 
               <button

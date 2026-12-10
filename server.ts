@@ -100,15 +100,21 @@ app.get('/api/brand/logo-download', (_req: Request, res: Response) => {
   res.sendFile(logoPath);
 });
 
-// Server-side authentication middleware
+// Server-side authentication middleware (supports Bearer header and HttpOnly session cookie fallback)
 function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
   const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  const bearerToken =
+    authHeader && authHeader.startsWith('Bearer ')
+      ? authHeader.slice('Bearer '.length).trim()
+      : '';
+  const cookieToken = parseCookieHeader(req.headers.cookie, SESSION_COOKIE_NAME) || '';
+  const token = bearerToken || cookieToken;
+
+  if (!token) {
     res.status(401).json({ error: 'Authentication required. Please log in.' });
     return;
   }
 
-  const token = authHeader.slice('Bearer '.length).trim();
   const payload = verifyAuthToken(token);
   if (!payload) {
     res.status(401).json({ error: 'Invalid or expired session token. Please log in again.' });
@@ -158,37 +164,138 @@ function requireAdmin(permissionKey?: keyof Omit<AdministratorPermission, 'id' |
 // 1. AUTHENTICATION & SECURE INITIAL ADMINISTRATOR BOOTSTRAP
 // ============================================================================
 
+function stripEnvQuotes(raw: string | undefined): string {
+  if (!raw) return '';
+  return raw.trim().replace(/^['"]+|['"]+$/g, '').trim();
+}
+
+function tryExtractGoogleJsonCredentials(raw: string): { clientId: string; clientSecret: string } | null {
+  if (!raw.startsWith('{')) return null;
+  try {
+    const parsed = JSON.parse(raw) as Record<string, any>;
+    const block = parsed.web || parsed.installed || parsed;
+    const cid = typeof block?.client_id === 'string' ? stripEnvQuotes(block.client_id) : '';
+    const csec = typeof block?.client_secret === 'string' ? stripEnvQuotes(block.client_secret) : '';
+    if (cid && csec) {
+      return { clientId: cid, clientSecret: csec };
+    }
+  } catch {
+    // Not valid JSON
+  }
+  return null;
+}
+
 function getGoogleOAuthConfig(): { clientId: string; clientSecret: string } | null {
-  const clientId = process.env.GOOGLE_CLIENT_ID?.trim() || '';
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim() || '';
-  if (!clientId || !clientSecret) return null;
-  return { clientId, clientSecret };
+  const rawId = stripEnvQuotes(process.env.GOOGLE_CLIENT_ID);
+  const rawSecret = stripEnvQuotes(process.env.GOOGLE_CLIENT_SECRET);
+  const rawJson = stripEnvQuotes(process.env.GOOGLE_CREDENTIALS_JSON || process.env.GOOGLE_OAUTH_JSON);
+
+  const fromJson =
+    tryExtractGoogleJsonCredentials(rawJson) ||
+    tryExtractGoogleJsonCredentials(rawId) ||
+    tryExtractGoogleJsonCredentials(rawSecret);
+  if (fromJson) {
+    return fromJson;
+  }
+
+  if (!rawId || !rawSecret) return null;
+  return { clientId: rawId, clientSecret: rawSecret };
+}
+
+function isTrustedDynamicOrigin(candidateOrigin: string, req: Request): boolean {
+  try {
+    const parsed = new URL(candidateOrigin);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    const hostname = parsed.hostname.toLowerCase();
+    if (
+      hostname === 'coinedu.in' ||
+      hostname === 'www.coinedu.in' ||
+      hostname.endsWith('.coinedu.in') ||
+      hostname.endsWith('.run.app') ||
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1'
+    ) {
+      return true;
+    }
+    const forwardedHost = (req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim().toLowerCase();
+    if (forwardedHost && parsed.host.toLowerCase() === forwardedHost) {
+      return true;
+    }
+    const configuredAppUrl = stripEnvQuotes(process.env.APP_URL).replace(/\/+$/, '');
+    if (configuredAppUrl) {
+      const appOrigin = new URL(configuredAppUrl).origin.toLowerCase();
+      if (parsed.origin.toLowerCase() === appOrigin) return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
 }
 
 function resolveAppOrigin(req: Request): string {
-  const configuredAppUrl = process.env.APP_URL?.trim().replace(/\/+$/, '');
-  if (configuredAppUrl) {
+  const queryOrigin = typeof req.query.origin === 'string' ? stripEnvQuotes(req.query.origin) : '';
+  if (queryOrigin && isTrustedDynamicOrigin(queryOrigin, req)) {
+    try {
+      return new URL(queryOrigin).origin;
+    } catch {
+      // Continue to header/env resolution
+    }
+  }
+
+  const forwardedHost = (req.get('x-forwarded-host') || '').split(',')[0].trim();
+  const forwardedProto = req.headers['x-forwarded-proto'];
+  const proto =
+    typeof forwardedProto === 'string' && forwardedProto.length > 0
+      ? forwardedProto.split(',')[0].trim()
+      : req.protocol || 'http';
+
+  if (forwardedHost && !forwardedHost.startsWith('localhost:') && !forwardedHost.startsWith('127.0.0.1:')) {
+    return `${proto}://${forwardedHost}`;
+  }
+
+  const configuredAppUrl = stripEnvQuotes(process.env.APP_URL).replace(/\/+$/, '');
+  if (configuredAppUrl && configuredAppUrl !== 'MY_APP_URL') {
     try {
       return new URL(configuredAppUrl).origin;
     } catch {
       // Fallback to request host below
     }
   }
-  const forwardedProto = req.headers['x-forwarded-proto'];
-  const proto =
-    typeof forwardedProto === 'string' && forwardedProto.length > 0
-      ? forwardedProto.split(',')[0].trim()
-      : req.protocol || 'http';
-  const host = req.get('x-forwarded-host') || req.get('host') || `localhost:${PORT}`;
+
+  const host = forwardedHost || req.get('host') || `localhost:${PORT}`;
   return `${proto}://${host}`;
 }
 
 function resolveGoogleRedirectUri(req: Request): string {
-  const explicitRedirect = process.env.GOOGLE_REDIRECT_URI?.trim();
+  const activeOrigin = resolveAppOrigin(req);
+  const explicitRedirect = stripEnvQuotes(process.env.GOOGLE_REDIRECT_URI);
+
   if (explicitRedirect) {
-    return explicitRedirect;
+    try {
+      const parsed = new URL(explicitRedirect);
+      // If GOOGLE_REDIRECT_URI was entered as just a bare domain (e.g. https://coinedu.in), append the callback path
+      if (!parsed.pathname || parsed.pathname === '/') {
+        parsed.pathname = '/api/auth/google/callback';
+      }
+      const activeHost = new URL(activeOrigin).hostname.toLowerCase();
+      const explicitHost = parsed.hostname.toLowerCase();
+      const isPreviewOrLocal =
+        activeHost.endsWith('.run.app') || activeHost === 'localhost' || activeHost === '127.0.0.1';
+      // If testing in AI Studio preview (*.run.app) or localhost while GOOGLE_REDIRECT_URI is set to coinedu.in,
+      // use the active preview origin so the popup returns to the active preview window.
+      if (isPreviewOrLocal && explicitHost !== activeHost) {
+        return `${activeOrigin}/api/auth/google/callback`;
+      }
+      // If user visits www.coinedu.in vs coinedu.in, keep redirect_uri exact to what was registered in GOOGLE_REDIRECT_URI
+      return parsed.toString();
+    } catch {
+      if (explicitRedirect.startsWith('/')) {
+        return `${activeOrigin}${explicitRedirect}`;
+      }
+    }
   }
-  return `${resolveAppOrigin(req)}/api/auth/google/callback`;
+
+  return `${activeOrigin}/api/auth/google/callback`;
 }
 
 function renderGooglePopupHtml(
@@ -203,39 +310,94 @@ function renderGooglePopupHtml(
   );
   return `<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>CoinEdu Sign-In</title></head>
-<body style="font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#F4F6FA;color:#0F172A;">
-  <div style="text-align:center;padding:24px;max-width:360px;">
-    <p style="font-size:15px;font-weight:600;margin:0 0 8px;">${safeText}</p>
-    <p style="font-size:13px;color:#475569;margin:0;">This window will close automatically.</p>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CoinEdu Sign-In</title></head>
+<body style="font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#0A1124;color:#F8FAFC;">
+  <div style="text-align:center;padding:28px;max-width:380px;background:#111C38;border:1px solid #1E293B;border-radius:16px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.4);">
+    <p style="font-size:15px;font-weight:700;margin:0 0 8px;color:#F8FAFC;">${safeText}</p>
+    <p id="coinedu-subtext" style="font-size:13px;color:#94A3B8;margin:0 0 16px;">Returning to CoinEdu automatically...</p>
+    <a id="coinedu-fallback-link" href="/login" style="display:none;padding:10px 18px;background:#06B6D4;color:#020617;font-size:13px;font-weight:700;border-radius:10px;text-decoration:none;">Continue to CoinEdu</a>
   </div>
   <script>
     (function() {
       var data = ${safeJson};
-      var origin = ${safeTargetOrigin};
+      var configuredOrigin = ${safeTargetOrigin};
+      var currentOrigin = window.location.origin;
+
+      // Layer 1: Direct window.opener postMessage (try currentOrigin, configuredOrigin, and '*')
       try {
         if (window.opener && !window.opener.closed) {
-          window.opener.postMessage(data, origin);
+          window.opener.postMessage(data, currentOrigin);
+          if (configuredOrigin && configuredOrigin !== currentOrigin) {
+            window.opener.postMessage(data, configuredOrigin);
+          }
         }
       } catch (e) {}
-      setTimeout(function() { window.close(); }, 180);
+
+      // Layer 2: BroadcastChannel & localStorage event (works even when Google COOP severs window.opener)
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          var bc = new BroadcastChannel('coinedu_google_auth');
+          bc.postMessage(data);
+          setTimeout(function() { try { bc.close(); } catch (e) {} }, 300);
+        }
+      } catch (e) {}
+
+      try {
+        localStorage.setItem('coinedu_google_auth_result', JSON.stringify({
+          payload: data,
+          ts: Date.now()
+        }));
+      } catch (e) {}
+
+      // Build fallback URL in case window.close() is blocked (e.g. mobile tab or same-window navigation)
+      var fallbackUrl = '/login';
+      if (data && data.type === 'COINEDU_GOOGLE_AUTH_TICKET' && data.ticket) {
+        fallbackUrl = '/login?google_ticket=' + encodeURIComponent(String(data.ticket));
+      } else if (data && data.type === 'COINEDU_GOOGLE_AUTH_ERROR' && data.error) {
+        fallbackUrl = '/login?google_error=' + encodeURIComponent(String(data.error));
+      }
+      var linkEl = document.getElementById('coinedu-fallback-link');
+      if (linkEl) {
+        linkEl.setAttribute('href', fallbackUrl);
+      }
+
+      setTimeout(function() {
+        try { window.close(); } catch (e) {}
+      }, 150);
+
+      // Layer 4: If window is still open after 550ms (e.g., mobile browser / no opener), redirect automatically
+      setTimeout(function() {
+        if (!window.closed) {
+          if (!window.opener) {
+            window.location.replace(fallbackUrl);
+          } else if (linkEl) {
+            linkEl.style.display = 'inline-block';
+          }
+        }
+      }, 550);
     })();
   </script>
 </body>
 </html>`;
 }
 
-// Single-use short-lived OAuth exchange tickets (60s TTL)
+// Single-use short-lived OAuth exchange tickets (180s TTL) + consumed JTI set for stateless multi-worker tickets
 const googleAuthTickets = new Map<
   string,
   { userId: string; isFirstLogin: boolean; needsProfileCompletion: boolean; expiresAt: number }
 >();
+const consumedGoogleTicketJtis = new Map<string, number>();
 
 function pruneExpiredGoogleTickets(): void {
   const now = Date.now();
   for (const [key, entry] of googleAuthTickets.entries()) {
     if (entry.expiresAt < now) {
       googleAuthTickets.delete(key);
+    }
+  }
+  for (const [jti, exp] of consumedGoogleTicketJtis.entries()) {
+    if (exp < now) {
+      consumedGoogleTicketJtis.delete(jti);
     }
   }
 }
@@ -833,15 +995,21 @@ app.post('/api/auth/reset-password', async (req: Request, res: Response) => {
 });
 
 // Google OAuth 2.0 Popup Sign-In & Sign-Up (server-side code exchange only)
-app.get('/api/auth/google/status', (_req: Request, res: Response) => {
-  res.json({ configured: Boolean(getGoogleOAuthConfig()) });
+app.get('/api/auth/google/status', (req: Request, res: Response) => {
+  res.json({
+    configured: Boolean(getGoogleOAuthConfig()),
+    redirectUri: resolveGoogleRedirectUri(req),
+  });
 });
 
 app.get('/api/auth/google/url', (req: Request, res: Response) => {
   const config = getGoogleOAuthConfig();
+  const redirectUri = resolveGoogleRedirectUri(req);
   if (!config) {
-    res.status(503).json({
+    res.status(200).json({
       configured: false,
+      url: null,
+      redirectUri,
       error:
         'Google sign-in is not yet configured on this server. Configure GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server environment.',
     });
@@ -849,12 +1017,13 @@ app.get('/api/auth/google/url', (req: Request, res: Response) => {
   }
 
   const mode = req.query.mode === 'register' ? 'register' : 'login';
-  const redirectUri = resolveGoogleRedirectUri(req);
+  const openerOrigin = resolveAppOrigin(req);
   const stateToken = signEphemeralPayload(
     {
       nonce: crypto.randomBytes(12).toString('hex'),
       mode,
       redirectUri,
+      openerOrigin,
     },
     600
   );
@@ -870,18 +1039,30 @@ app.get('/api/auth/google/url', (req: Request, res: Response) => {
 
   res.json({
     configured: true,
+    redirectUri,
     url: `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`,
   });
 });
 
-app.get(['/api/auth/google/callback', '/api/auth/google/callback/'], async (req: Request, res: Response) => {
-  const targetOrigin = resolveAppOrigin(req);
+const googleCallbackRoutes = [
+  '/api/auth/google/callback',
+  '/api/auth/google/callback/',
+  '/auth/google/callback',
+  '/auth/google/callback/',
+  '/auth/callback',
+  '/auth/callback/',
+];
+
+app.get(googleCallbackRoutes, async (req: Request, res: Response) => {
+  let targetOrigin = resolveAppOrigin(req);
   const sendPopup = (payload: Record<string, unknown>, message: string) => {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.send(renderGooglePopupHtml(payload, message, targetOrigin));
   };
 
   try {
+    await dbEngine.syncFromPostgresIfStale();
+
     if (req.query.error) {
       const errCode = String(req.query.error);
       if (errCode === 'access_denied') {
@@ -889,7 +1070,10 @@ app.get(['/api/auth/google/callback', '/api/auth/google/callback/'], async (req:
         return;
       }
       sendPopup(
-        { type: 'COINEDU_GOOGLE_AUTH_ERROR', error: 'Google sign-in could not be completed.' },
+        {
+          type: 'COINEDU_GOOGLE_AUTH_ERROR',
+          error: `Google sign-in could not be completed (${errCode}).`,
+        },
         'Google sign-in failed.'
       );
       return;
@@ -906,13 +1090,21 @@ app.get(['/api/auth/google/callback', '/api/auth/google/callback/'], async (req:
       return;
     }
 
-    const statePayload = verifyEphemeralPayload<{ redirectUri?: string; mode?: string }>(stateParam);
+    const statePayload = verifyEphemeralPayload<{
+      redirectUri?: string;
+      mode?: string;
+      openerOrigin?: string;
+    }>(stateParam);
     if (!statePayload || typeof statePayload.redirectUri !== 'string') {
       sendPopup(
         { type: 'COINEDU_GOOGLE_AUTH_ERROR', error: 'Google sign-in session expired. Please try again.' },
         'Sign-in session expired.'
       );
       return;
+    }
+
+    if (typeof statePayload.openerOrigin === 'string' && statePayload.openerOrigin) {
+      targetOrigin = statePayload.openerOrigin;
     }
 
     const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
@@ -927,12 +1119,28 @@ app.get(['/api/auth/google/callback', '/api/auth/google/callback/'], async (req:
       }).toString(),
     });
 
-    const tokenData = (await tokenRes.json()) as { access_token?: string; error_description?: string };
+    const tokenData = (await tokenRes.json()) as {
+      access_token?: string;
+      error?: string;
+      error_description?: string;
+    };
     if (!tokenRes.ok || !tokenData.access_token) {
+      console.error(
+        'Google OAuth token exchange failed:',
+        tokenData.error || tokenRes.status,
+        tokenData.error_description || ''
+      );
+      let friendlyError = 'Could not verify your Google account. Please try again.';
+      if (tokenData.error === 'redirect_uri_mismatch') {
+        friendlyError = `Google Redirect URI mismatch: please ensure ${statePayload.redirectUri} is listed under Authorized redirect URIs in Google Cloud Console.`;
+      } else if (tokenData.error === 'invalid_client') {
+        friendlyError =
+          'Google OAuth client credentials rejected (invalid_client). Please verify GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in your server environment variables.';
+      }
       sendPopup(
         {
           type: 'COINEDU_GOOGLE_AUTH_ERROR',
-          error: 'Could not verify your Google account. Please try again.',
+          error: friendlyError,
         },
         'Google verification failed.'
       );
@@ -1025,17 +1233,32 @@ app.get(['/api/auth/google/callback', '/api/auth/google/callback/'], async (req:
     });
     await dbEngine.saveAsync();
 
+    // Layer 3: Set HttpOnly session cookie directly on the callback response so the session
+    // is established even if Google COOP severs window.opener in the popup
+    const sessionToken = issueAuthToken(user.id, user.email, user.roleName);
+    setSessionCookie(req, res, sessionToken);
+
     pruneExpiredGoogleTickets();
-    const ticket = crypto.randomBytes(24).toString('hex');
-    googleAuthTickets.set(ticket, {
+    const ticketJti = crypto.randomBytes(16).toString('hex');
+    const statelessTicket = signEphemeralPayload(
+      {
+        purpose: 'coinedu_google_ticket',
+        jti: ticketJti,
+        userId: user.id,
+        isFirstLogin,
+        needsProfileCompletion,
+      },
+      180
+    );
+    googleAuthTickets.set(statelessTicket, {
       userId: user.id,
       isFirstLogin,
       needsProfileCompletion,
-      expiresAt: Date.now() + 60_000,
+      expiresAt: Date.now() + 180_000,
     });
 
     sendPopup(
-      { type: 'COINEDU_GOOGLE_AUTH_TICKET', ticket },
+      { type: 'COINEDU_GOOGLE_AUTH_TICKET', ticket: statelessTicket },
       'Google account verified. Returning to CoinEdu...'
     );
   } catch (err) {
@@ -1050,22 +1273,57 @@ app.get(['/api/auth/google/callback', '/api/auth/google/callback/'], async (req:
   }
 });
 
-app.post('/api/auth/google/exchange', (req: Request, res: Response) => {
+app.post('/api/auth/google/exchange', async (req: Request, res: Response) => {
+  await dbEngine.syncFromPostgresIfStale();
   pruneExpiredGoogleTickets();
   const ticket = typeof req.body?.ticket === 'string' ? req.body.ticket.trim() : '';
   if (!ticket) {
     res.status(400).json({ error: 'Missing Google authentication ticket.' });
     return;
   }
-  const entry = googleAuthTickets.get(ticket);
-  googleAuthTickets.delete(ticket);
 
-  if (!entry || entry.expiresAt < Date.now()) {
-    res.status(401).json({ error: 'Google sign-in ticket expired. Please try again.' });
-    return;
+  let resolvedUserId = '';
+  let isFirstLogin = false;
+  let needsProfileCompletion = false;
+
+  // 1. Check stateless HMAC-signed ticket (works across multi-worker Phusion Passenger processes)
+  const verifiedPayload = verifyEphemeralPayload<{
+    purpose?: string;
+    jti?: string;
+    userId?: string;
+    isFirstLogin?: boolean;
+    needsProfileCompletion?: boolean;
+  }>(ticket);
+
+  if (
+    verifiedPayload &&
+    verifiedPayload.purpose === 'coinedu_google_ticket' &&
+    typeof verifiedPayload.userId === 'string' &&
+    typeof verifiedPayload.jti === 'string'
+  ) {
+    if (consumedGoogleTicketJtis.has(verifiedPayload.jti)) {
+      res.status(401).json({ error: 'Google sign-in ticket has already been used.' });
+      return;
+    }
+    consumedGoogleTicketJtis.set(verifiedPayload.jti, Date.now() + 180_000);
+    googleAuthTickets.delete(ticket);
+    resolvedUserId = verifiedPayload.userId;
+    isFirstLogin = Boolean(verifiedPayload.isFirstLogin);
+    needsProfileCompletion = Boolean(verifiedPayload.needsProfileCompletion);
+  } else {
+    // 2. Fallback to in-memory ticket map
+    const entry = googleAuthTickets.get(ticket);
+    googleAuthTickets.delete(ticket);
+    if (!entry || entry.expiresAt < Date.now()) {
+      res.status(401).json({ error: 'Google sign-in ticket expired. Please try again.' });
+      return;
+    }
+    resolvedUserId = entry.userId;
+    isFirstLogin = entry.isFirstLogin;
+    needsProfileCompletion = entry.needsProfileCompletion;
   }
 
-  const user = dbEngine.getState().users.find((u) => u.id === entry.userId);
+  const user = dbEngine.getState().users.find((u) => u.id === resolvedUserId);
   if (!user || !user.isActive) {
     res.status(403).json({ error: 'Account is inactive or unavailable.' });
     return;
@@ -1076,8 +1334,8 @@ app.post('/api/auth/google/exchange', (req: Request, res: Response) => {
   res.json({
     token,
     user: dbEngine.toSafeUser(user),
-    isFirstLogin: entry.isFirstLogin,
-    needsProfileCompletion: entry.needsProfileCompletion,
+    isFirstLogin,
+    needsProfileCompletion,
   });
 });
 

@@ -666,4 +666,64 @@ describe('CoinEdu Isolated End-to-End API, Security, RBAC, Admin & Recovery Inte
     });
     assert.equal(newLogin.status, 200);
   });
+
+  it('supports Google OAuth status, 4-layer callback handoff HTML, stateless multi-worker ticket exchange, and cookie auth fallback', async () => {
+    const statusRes = await apiJson(baseUrl, '/api/auth/google/status?origin=https%3A%2F%2Fcoinedu.in');
+    assert.equal(statusRes.status, 200);
+    assert.equal(statusRes.data.configured, false);
+    assert.equal(statusRes.data.redirectUri, 'https://coinedu.in/api/auth/google/callback');
+
+    const cbRes = await fetch(`${baseUrl}/api/auth/google/callback?error=access_denied`);
+    assert.equal(cbRes.status, 200);
+    const cbHtml = await cbRes.text();
+    assert.ok(cbHtml.includes('COINEDU_GOOGLE_AUTH_CANCELLED'));
+    assert.ok(cbHtml.includes('BroadcastChannel'));
+    assert.ok(cbHtml.includes('coinedu_google_auth_result'));
+
+    // Issue a stateless HMAC ticket signed with the test server's SESSION_SECRET (simulating multi-worker callback)
+    const { createHmac } = await import('node:crypto');
+    const nowSec = Math.floor(Date.now() / 1000);
+    const ticketBody = {
+      purpose: 'coinedu_google_ticket',
+      jti: 'test_multiworker_jti_001',
+      userId: studentId,
+      isFirstLogin: false,
+      needsProfileCompletion: false,
+      iat: nowSec,
+      exp: nowSec + 180,
+    };
+    const encoded = Buffer.from(JSON.stringify(ticketBody), 'utf8').toString('base64url');
+    const sig = createHmac('sha256', 'isolated_test_session_secret_32chars_minimum_ok')
+      .update(encoded)
+      .digest('base64url');
+    const statelessTicket = `${encoded}.${sig}`;
+
+    const exRes = await apiJson(baseUrl, '/api/auth/google/exchange', {
+      method: 'POST',
+      body: { ticket: statelessTicket },
+    });
+    assert.equal(exRes.status, 200);
+    assert.equal(exRes.data.user.id, studentId);
+    assert.ok(exRes.data.token);
+
+    const setCookieHeader = exRes.headers.get('set-cookie') || '';
+    assert.ok(setCookieHeader.includes('coinedu_session='));
+    assert.ok(!setCookieHeader.includes('Partitioned'));
+
+    // Single-use enforcement: replaying the same stateless ticket must return 401
+    const replayRes = await apiJson(baseUrl, '/api/auth/google/exchange', {
+      method: 'POST',
+      body: { ticket: statelessTicket },
+    });
+    assert.equal(replayRes.status, 401);
+
+    // Cookie-only authentication against /api/auth/me must succeed
+    const cookiePair = setCookieHeader.split(';')[0];
+    const meWithCookie = await fetch(`${baseUrl}/api/auth/me`, {
+      headers: { Cookie: cookiePair },
+    });
+    assert.equal(meWithCookie.status, 200);
+    const meData = await meWithCookie.json();
+    assert.equal(meData.user.id, studentId);
+  });
 });

@@ -20,7 +20,10 @@ export const Footer: React.FC = () => {
                 {brandName}
               </span>
             </Link>
-            <p className="mt-3 text-sm text-slate-400 leading-relaxed">
+            <p className="mt-2.5 text-xs font-semibold tracking-wide text-cyan-400">
+              “Learn Smart. Invest Wise. Grow Together.”
+            </p>
+            <p className="mt-2 text-sm text-slate-400 leading-relaxed">
               {positioning}. Structured courses, interactive assessments, and financial calculators at{' '}
               <span className="text-cyan-400 font-medium">{domain}</span>.
             </p>
@@ -84,7 +87,7 @@ export const Footer: React.FC = () => {
 
           <div>
             <h3 className="text-xs font-semibold tracking-wider text-slate-200">
-              Portals & Access
+              Portals & Legal
             </h3>
             <ul className="mt-3 space-y-2.5 text-sm text-slate-400">
               {!user ? (
@@ -117,14 +120,42 @@ export const Footer: React.FC = () => {
                   About {brandName}
                 </Link>
               </li>
+              <li>
+                <Link to="/privacy-policy" className="hover:text-cyan-400 transition-colors">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/terms-of-service" className="hover:text-cyan-400 transition-colors">
+                  Terms of Service
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-slate-800/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div className="mt-10 rounded-xl border border-slate-800/90 bg-slate-900/60 px-4 py-3.5 text-xs leading-relaxed text-slate-400">
+          <span className="font-semibold text-amber-300">Educational & Cryptocurrency Risk Notice:</span>{' '}
+          {brandName} ({domain}) is an independent online educational platform and is not registered with SEBI or regulated by the RBI. All courses, articles, quizzes, and calculator outputs covering Cryptocurrency, Bitcoin, Blockchain, Digital Assets, Personal Finance, and Investing are strictly for educational and informational purposes only and do not constitute financial, investment, legal, or tax advice. Digital assets and financial markets carry high volatility and the risk of total capital loss. Always conduct your own research (DYOR) and consult a qualified professional advisor before making financial decisions.
+        </div>
+
+        <div className="mt-6 border-t border-slate-800/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p>
-            © {new Date().getFullYear()} {brandName} ({domain}). All educational materials and calculators are for financial literacy and educational use only.
+            © {new Date().getFullYear()} {brandName} ({domain}). All rights reserved.
           </p>
+          <div className="flex flex-wrap items-center gap-5 font-medium">
+            <Link to="/privacy-policy" className="hover:text-cyan-400 transition-colors">
+              Privacy Policy
+            </Link>
+            <span className="text-slate-700" aria-hidden="true">•</span>
+            <Link to="/terms-of-service" className="hover:text-cyan-400 transition-colors">
+              Terms of Service
+            </Link>
+            <span className="text-slate-700" aria-hidden="true">•</span>
+            <Link to="/about" className="hover:text-cyan-400 transition-colors">
+              About Us
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
