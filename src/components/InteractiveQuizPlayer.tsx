@@ -176,7 +176,7 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
 
   if (questions.length === 0) {
     return (
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-[#6E6A7C]">
         No questions have been added to this quiz yet.
       </p>
     );
@@ -185,14 +185,16 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
   return (
     <div className="space-y-6">
       {/* Header + Optional Timer Toggle */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-100 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[#E6E3DC] pb-5">
         <div>
-          <p className="text-xs font-semibold text-cyan-700">
-            Course Assessment · Passing Score: {quiz.passingPercentage}% · {questions.length} Questions
+          <p className="text-xs font-medium text-[#6D28D9]">
+            Course assessment · Passing score {quiz.passingPercentage}% · {questions.length} questions
           </p>
-          <h2 className="mt-1 text-2xl font-bold text-slate-900">{quiz.title}</h2>
+          <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#15131B]">
+            {quiz.title}
+          </h2>
           {quiz.description && (
-            <p className="mt-1 text-xs text-slate-600">{quiz.description}</p>
+            <p className="mt-1.5 text-sm text-[#474454]">{quiz.description}</p>
           )}
         </div>
 
@@ -208,15 +210,15 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
                 });
               }}
               aria-pressed={timedMode}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-all active:scale-95 ${
                 timedMode
-                  ? 'border-cyan-600 bg-cyan-50 text-cyan-800'
-                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-[#6D28D9] bg-[#F5F3FF] text-[#6D28D9]'
+                  : 'border-[#DDD9D0] bg-white text-[#474454] hover:bg-[#FAF9F6] hover:text-[#15131B]'
               }`}
             >
               <Clock className="h-3.5 w-3.5" />
-              <span>
-                {timedMode ? `Timer: ${formatClock(secondsLeft)}` : 'Enable Timer'}
+              <span className="font-mono tabular-nums">
+                {timedMode ? `Timer ${formatClock(secondsLeft)}` : 'Enable timer'}
               </span>
             </button>
           </div>
@@ -225,16 +227,16 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
 
       {/* Animated Timer Bar when enabled */}
       {timedMode && !quizResult && (
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
-            <span className="text-slate-600">Timed Assessment Remaining</span>
-            <span className={secondsLeft <= 15 ? 'font-bold text-red-600' : 'font-semibold text-cyan-700'}>
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-xs font-mono tabular-nums">
+            <span className="text-[#6E6A7C]">Time remaining</span>
+            <span className={secondsLeft <= 15 ? 'font-semibold text-red-600' : 'font-semibold text-[#6D28D9]'}>
               {formatClock(secondsLeft)}
             </span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F3F1EC]">
             <motion.div
-              className={secondsLeft <= 15 ? 'h-full bg-red-500' : 'h-full bg-cyan-500'}
+              className={secondsLeft <= 15 ? 'h-full bg-red-500' : 'h-full bg-[#6D28D9]'}
               animate={{ width: `${Math.round((secondsLeft / totalTimerSeconds) * 100)}%` }}
               transition={{ duration: 0.4, ease: 'linear' }}
             />
@@ -252,49 +254,49 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
       {quizResult ? (
         <motion.div
           key="quiz-completion-summary"
-          initial={{ opacity: 0, scale: 0.97, y: 12 }}
+          initial={{ opacity: 0, scale: 0.98, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           className="space-y-6"
         >
           <div
-            className={`rounded-2xl border p-6 ${
+            className={`rounded-xl border p-6 ${
               quizResult.passed
                 ? 'border-emerald-300 bg-emerald-50/70'
                 : 'border-amber-300 bg-amber-50/70'
             }`}
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5">
+              <div className="flex items-center gap-4">
                 <motion.div
                   initial={{ scale: 0.7, rotate: -10 }}
                   animate={{ scale: 1, rotate: 0 }}
                   transition={{ type: 'spring', stiffness: 280, damping: 18 }}
-                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${
                     quizResult.passed
                       ? 'bg-emerald-600 text-white'
                       : 'bg-amber-600 text-white'
                   }`}
                 >
                   {quizResult.passed ? (
-                    <Sparkles className="h-6 w-6" />
+                    <Sparkles className="h-5 w-5" />
                   ) : (
-                    <Award className="h-6 w-6" />
+                    <Award className="h-5 w-5" />
                   )}
                 </motion.div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-                    {quizResult.passed ? 'Assessment Passed' : 'Review Recommended'}
+                  <p className="text-xs font-medium text-[#474454]">
+                    {quizResult.passed ? 'Assessment passed' : 'Review recommended'}
                   </p>
-                  <h3 className="text-xl font-bold text-slate-900">
-                    Final Score:{' '}
+                  <h3 className="font-display text-2xl font-semibold tracking-tight text-[#15131B]">
+                    Score:{' '}
                     <AnimatedNumber
                       value={quizResult.attempt.scorePercentage}
                       format={(n) => `${n.toFixed(1)}%`}
                     />
                   </h3>
-                  <p className="text-xs text-slate-700 font-mono tabular-nums">
-                    {quizResult.attempt.earnedMarks} / {quizResult.attempt.totalMarks} Marks Earned · Passing Threshold: {quizResult.passingPercentage}%
+                  <p className="mt-0.5 text-xs text-[#474454] font-mono tabular-nums">
+                    {quizResult.attempt.earnedMarks} / {quizResult.attempt.totalMarks} marks earned · Passing threshold {quizResult.passingPercentage}%
                   </p>
                 </div>
               </div>
@@ -302,63 +304,60 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
               <button
                 type="button"
                 onClick={handleRestart}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0A1124] px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-all active:scale-[0.98] shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#15131B] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#2A2635] transition-all active:scale-[0.98] shrink-0"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span>Attempt Quiz Again</span>
+                <span>Attempt quiz again</span>
               </button>
             </div>
           </div>
 
           {/* Question-by-Question Review */}
           <div className="space-y-3">
-            <h4 className="text-sm font-bold text-slate-900">Detailed Question Review</h4>
-            {quizResult.questionBreakdown.map((qb, i) => (
-              <div
-                key={qb.questionId}
-                className={`rounded-xl border p-4 text-xs space-y-1.5 ${
-                  qb.isCorrect
-                    ? 'border-emerald-200 bg-white'
-                    : 'border-red-200 bg-white'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <p className="font-semibold text-slate-900">
-                    Q{i + 1}: {qb.questionText}
-                  </p>
-                  <span
-                    className={`inline-flex items-center gap-1 font-bold shrink-0 ${
-                      qb.isCorrect ? 'text-emerald-700' : 'text-red-600'
-                    }`}
-                  >
-                    {qb.isCorrect ? (
-                      <>
-                        <CheckCircle2 className="h-4 w-4" />
-                        <span>Correct</span>
-                      </>
-                    ) : (
-                      <>
-                        <XCircle className="h-4 w-4" />
-                        <span>Incorrect</span>
-                      </>
-                    )}
-                  </span>
+            <h4 className="text-sm font-semibold text-[#15131B]">Question-by-question review</h4>
+            <div className="divide-y divide-[#E6E3DC] rounded-xl border border-[#E6E3DC] bg-white">
+              {quizResult.questionBreakdown.map((qb, i) => (
+                <div key={qb.questionId} className="p-4 sm:p-5 space-y-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-sm font-medium text-[#15131B]">
+                      <span className="font-mono text-xs text-[#6E6A7C] mr-2">Q{i + 1}</span>
+                      {qb.questionText}
+                    </p>
+                    <span
+                      className={`inline-flex items-center gap-1 text-xs font-semibold shrink-0 ${
+                        qb.isCorrect ? 'text-emerald-700' : 'text-red-600'
+                      }`}
+                    >
+                      {qb.isCorrect ? (
+                        <>
+                          <CheckCircle2 className="h-4 w-4" />
+                          <span>Correct</span>
+                        </>
+                      ) : (
+                        <>
+                          <XCircle className="h-4 w-4" />
+                          <span>Incorrect</span>
+                        </>
+                      )}
+                    </span>
+                  </div>
+                  {qb.explanation && (
+                    <p className="text-[13.5px] text-[#474454] leading-relaxed">
+                      <strong className="font-semibold text-[#15131B]">Explanation:</strong>{' '}
+                      {qb.explanation}
+                    </p>
+                  )}
                 </div>
-                {qb.explanation && (
-                  <p className="text-slate-600 leading-relaxed">
-                    <strong className="text-slate-800">Explanation:</strong> {qb.explanation}
-                  </p>
-                )}
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </motion.div>
       ) : (
         /* Interactive Step-by-Step Question Flow */
         <div className="space-y-5">
           {/* Animated Progress Bar */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-mono tabular-nums text-slate-600">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs font-mono tabular-nums text-[#6E6A7C]">
               <span>
                 Question {questionIdx + 1} of {questions.length}
               </span>
@@ -366,9 +365,9 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
                 {answeredCount} of {questions.length} answered
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F3F1EC]">
               <motion.div
-                className="h-full bg-cyan-500"
+                className="h-full bg-[#6D28D9]"
                 initial={false}
                 animate={{ width: `${progressPct}%` }}
                 transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
@@ -386,23 +385,23 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: direction * -20 }}
                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                className="rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4"
+                className="rounded-xl border border-[#E6E3DC] bg-white p-5 sm:p-7 space-y-5"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                  <span className="font-mono font-semibold text-cyan-700">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E6A7C]">
+                  <span className="font-mono font-medium text-[#6D28D9]">
                     Question {String(questionIdx + 1).padStart(2, '0')}
                   </span>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <SpeakButton
                       sessionId={`quiz-q-${currentQuestion.id}`}
                       text={`${currentQuestion.questionText}. ${currentQuestion.answers.map((a, i) => `Option ${i + 1}: ${a.answerText}`).join('. ')}`}
-                      label="Read Question"
+                      label="Read question"
                     />
-                    <span className="font-mono tabular-nums">{currentQuestion.marks} Marks</span>
+                    <span className="font-mono tabular-nums">{currentQuestion.marks} marks</span>
                   </div>
                 </div>
 
-                <p className="text-base font-bold text-slate-900 leading-snug">
+                <p className="font-display text-lg font-semibold text-[#15131B] leading-snug">
                   {currentQuestion.questionText}
                 </p>
 
@@ -416,23 +415,23 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
                       checked && selected && !checked.isCorrect;
 
                     let optionStyle =
-                      'border-slate-200 hover:bg-slate-50 text-slate-700';
+                      'border-[#E6E3DC] bg-white hover:bg-[#FAF9F6] hover:border-[#DDD9D0] text-[#2B2836]';
                     if (isCheckedCorrect) {
                       optionStyle =
-                        'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                        'border-emerald-500 bg-emerald-50/80 text-emerald-950 font-medium';
                     } else if (isCheckedWrongSelected) {
                       optionStyle =
-                        'border-red-500 bg-red-50 text-red-950 font-semibold';
+                        'border-red-400 bg-red-50/80 text-red-950 font-medium';
                     } else if (selected) {
                       optionStyle =
-                        'border-cyan-600 bg-cyan-50/70 font-semibold text-slate-900 ring-1 ring-cyan-500/30';
+                        'border-[#6D28D9] bg-[#F5F3FF]/70 font-medium text-[#15131B] ring-1 ring-[#6D28D9]/25';
                     }
 
                     return (
                       <motion.label
                         key={ans.id}
-                        whileTap={checked ? undefined : { scale: 0.99 }}
-                        className={`flex items-center justify-between gap-3 rounded-xl border p-3.5 text-sm transition-colors ${
+                        whileTap={checked ? undefined : { scale: 0.995 }}
+                        className={`flex items-center justify-between gap-3 rounded-xl border p-4 text-[15px] transition-colors ${
                           checked ? 'cursor-default' : 'cursor-pointer'
                         } ${optionStyle}`}
                       >
@@ -451,19 +450,19 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
                                 [currentQuestion.id]: ans.id,
                               }));
                             }}
-                            className="h-4 w-4 text-cyan-600 shrink-0"
+                            className="h-4 w-4 accent-[#6D28D9] shrink-0"
                           />
                           <span>{ans.answerText}</span>
                         </div>
 
                         {isCheckedCorrect && (
-                          <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 shrink-0">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 shrink-0">
                             <CheckCircle2 className="h-4 w-4" />
                             <span>Correct</span>
                           </span>
                         )}
                         {isCheckedWrongSelected && (
-                          <span className="inline-flex items-center gap-1 text-xs font-bold text-red-600 shrink-0">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 shrink-0">
                             <XCircle className="h-4 w-4" />
                             <span>Incorrect</span>
                           </span>
@@ -481,18 +480,18 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.2 }}
-                      className={`rounded-xl border p-4 text-xs space-y-1 ${
+                      className={`rounded-xl border p-4 text-[13.5px] space-y-1.5 ${
                         checkedMap[currentQuestion.id].isCorrect
                           ? 'border-emerald-200 bg-emerald-50/80 text-emerald-950'
                           : 'border-red-200 bg-red-50/80 text-red-950'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="flex items-center gap-1.5 font-bold">
+                        <p className="flex items-center gap-1.5 font-semibold">
                           {checkedMap[currentQuestion.id].isCorrect ? (
                             <>
                               <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                              <span>Correct Answer!</span>
+                              <span>Correct answer</span>
                             </>
                           ) : (
                             <>
@@ -505,7 +504,7 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
                           <SpeakButton
                             sessionId={`quiz-exp-${currentQuestion.id}`}
                             text={checkedMap[currentQuestion.id].explanation}
-                            label="Read Explanation"
+                            label="Read explanation"
                           />
                         )}
                       </div>
@@ -519,7 +518,7 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
                 </AnimatePresence>
 
                 {/* Question Action Row */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E6E3DC]">
                   <button
                     type="button"
                     disabled={questionIdx === 0}
@@ -527,13 +526,13 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
                       setDirection(-1);
                       setQuestionIdx((i) => Math.max(0, i - 1));
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-all active:scale-95"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#DDD9D0] bg-white px-3.5 py-2 text-xs font-medium text-[#474454] hover:bg-[#FAF9F6] hover:text-[#15131B] disabled:opacity-40 transition-all active:scale-95"
                   >
                     <ChevronLeft className="h-4 w-4" />
                     <span>Previous</span>
                   </button>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     {!checkedMap[currentQuestion.id] && (
                       <button
                         type="button"
@@ -542,11 +541,11 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
                           checkingId === currentQuestion.id
                         }
                         onClick={handleCheckCurrentAnswer}
-                        className="rounded-lg border border-cyan-600 bg-cyan-50 px-4 py-2 text-xs font-semibold text-cyan-800 hover:bg-cyan-100 disabled:opacity-40 transition-all active:scale-95"
+                        className="rounded-lg border border-[#6D28D9]/40 bg-[#F5F3FF] px-4 py-2 text-xs font-semibold text-[#6D28D9] hover:bg-[#EDE9FE] disabled:opacity-40 transition-all active:scale-95"
                       >
                         {checkingId === currentQuestion.id
                           ? 'Checking...'
-                          : 'Check Answer'}
+                          : 'Check answer'}
                       </button>
                     )}
 
@@ -557,9 +556,9 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
                           setDirection(1);
                           setQuestionIdx((i) => Math.min(questions.length - 1, i + 1));
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#0A1124] px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-all active:scale-95"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#15131B] px-4 py-2 text-xs font-medium text-white hover:bg-[#2A2635] transition-all active:scale-95"
                       >
-                        <span>Next Question</span>
+                        <span>Next question</span>
                         <ChevronRight className="h-4 w-4" />
                       </button>
                     ) : (
@@ -567,9 +566,9 @@ export const InteractiveQuizPlayer: React.FC<InteractiveQuizPlayerProps> = ({
                         type="button"
                         disabled={submitting}
                         onClick={() => void submitFinalAttempt()}
-                        className="rounded-lg bg-cyan-500 px-5 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-60 transition-all active:scale-95"
+                        className="rounded-lg bg-[#6D28D9] px-5 py-2 text-xs font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60 transition-all active:scale-95"
                       >
-                        {submitting ? 'Calculating Score...' : 'Submit Quiz Attempt'}
+                        {submitting ? 'Calculating score...' : 'Submit quiz'}
                       </button>
                     )}
                   </div>

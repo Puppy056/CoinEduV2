@@ -1,34 +1,10 @@
 import React, { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import {
-  ArrowRight,
-  BookOpen,
-  Calculator,
-  FileText,
-  Landmark,
-  Briefcase,
-  Percent,
-  Scale,
-  PiggyBank,
-  LineChart,
-  Gamepad2,
-  Coins,
-  Volume2,
-  CheckCircle2,
-  Compass,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { PUBLIC_TOPICS, matchCourseToTopic } from '../utils/publicChallenges';
 import { SectionScroller } from '../components/SectionScroller';
-
-const TOPIC_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  'money-banking': Landmark,
-  'business-accounting': Briefcase,
-  'loans-interest': Percent,
-  'taxes-government': Scale,
-  'saving-investing': PiggyBank,
-  'financial-markets': LineChart,
-};
+import { CourseArtwork } from '../components/CourseArtwork';
 
 export const ExplorePage: React.FC = () => {
   const { user, overview, loadingOverview } = useAuth();
@@ -61,338 +37,300 @@ export const ExplorePage: React.FC = () => {
   };
 
   return (
-    <div className="bg-slate-50 pb-20">
-      {/* Header */}
-      <section className="border-b border-slate-800 bg-[#0A1124] text-white">
+    <div className="bg-[#FAF9F6] text-[#15131B] pb-24">
+      {/* Editorial Header */}
+      <section className="border-b border-[#E6E3DC] bg-[#FAF9F6]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
-          <div className="max-w-3xl">
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white text-balance">
-              Explore how money really works.
-            </h1>
-            <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">
-              Browse topics at your own pace. Try our calculators and guides right away, or create a free student account for interactive lessons, quizzes, and Coins.
-            </p>
-          </div>
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-[-0.025em] leading-[1.1] text-[#15131B]">
+                Explore how money works.
+              </h1>
+              <p className="mt-4 text-base sm:text-[1.0625rem] text-[#474454] leading-relaxed">
+                Browse subjects at your own pace. Calculators and guides are open right away, and a free student account saves your progress.
+              </p>
+            </div>
 
-          <SectionScroller
-            items={[
-              { id: 'all', label: 'All Topics' },
-              ...PUBLIC_TOPICS.map((topic) => ({ id: topic.id, label: topic.title })),
-            ]}
-            activeId={activeTopicId}
-            onChange={handleSelectTopic}
-            prevAriaLabel="Previous topic"
-            nextAriaLabel="Next topic"
-            className="mt-8"
-          />
+            <SectionScroller
+              items={[
+                { id: 'all', label: 'All Topics' },
+                ...PUBLIC_TOPICS.map((topic) => ({ id: topic.id, label: topic.title })),
+              ]}
+              activeId={activeTopicId}
+              onChange={handleSelectTopic}
+              prevAriaLabel="Previous topic"
+              nextAriaLabel="Next topic"
+              variant="light"
+              className="lg:max-w-sm"
+            />
+          </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8 space-y-16">
-        {/* Topic Overview Grid (when viewing All) or Focused Topic Banner */}
+      <div className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8 space-y-20">
+        {/* Subject Directory (Editorial 2-Column Index) or Focused Topic Header */}
         {activeTopic ? (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
-            <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#0A1124] text-cyan-400">
-                {React.createElement(TOPIC_ICONS[activeTopic.id] || Compass, {
-                  className: 'h-6 w-6',
-                })}
-              </div>
-              <div>
-                <h2 className="font-display text-2xl font-black tracking-tight text-slate-900">
-                  {activeTopic.title}
-                </h2>
-                <p className="mt-1.5 text-sm text-slate-600 max-w-2xl">
-                  {activeTopic.shortDescription}
-                </p>
-              </div>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[#E6E3DC] pb-8">
+            <div className="max-w-2xl">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#15131B]">
+                {activeTopic.title}
+              </h2>
+              <p className="mt-2 text-[15px] text-[#474454] leading-relaxed">
+                {activeTopic.shortDescription}
+              </p>
             </div>
             <button
               type="button"
               onClick={() => handleSelectTopic('all')}
-              className="self-start sm:self-center rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+              className="self-start sm:self-end text-sm font-medium text-[#6D28D9] hover:text-[#5B21B6] underline underline-offset-4 whitespace-nowrap"
             >
-              Show All 6 Topics
+              Show all subjects
             </button>
           </div>
         ) : (
           <section aria-labelledby="explore-topics-heading">
-            <div>
+            <div className="max-w-xl">
               <h2
                 id="explore-topics-heading"
-                className="font-display text-2xl font-black tracking-tight text-slate-900"
+                className="text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#15131B]"
               >
-                Choose a topic to start
+                Choose a subject
               </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Select any area to filter matching public courses below.
+              <p className="mt-1.5 text-[15px] text-[#474454]">
+                Select any subject to filter the curated courses below.
               </p>
             </div>
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {PUBLIC_TOPICS.map((topic) => {
-                const Icon = TOPIC_ICONS[topic.id] || Compass;
-                const matchCount = courses.filter((c) =>
-                  matchCourseToTopic(
-                    {
-                      title: c.title,
-                      category: c.categoryName,
-                      description: `${c.summary} ${c.description}`,
-                    },
-                    topic.id
-                  )
-                ).length;
-                return (
-                  <button
-                    key={topic.id}
-                    type="button"
-                    onClick={() => handleSelectTopic(topic.id)}
-                    className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 text-left transition-all hover:border-cyan-400 hover:shadow-md"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-900 group-hover:bg-[#0A1124] group-hover:text-cyan-400 transition-colors">
-                          <Icon className="h-5 w-5" />
-                        </div>
-                        <span className="text-xs font-medium text-slate-400 tabular-nums">
-                          {matchCount > 0 ? `${matchCount} course${matchCount === 1 ? '' : 's'}` : 'Topic guide'}
-                        </span>
-                      </div>
-                      <h3 className="mt-4 font-display text-lg font-bold text-slate-900 group-hover:text-cyan-800">
+
+            <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-x-14 border-b border-[#E6E3DC]">
+              {PUBLIC_TOPICS.map((topic, idx) => (
+                <button
+                  key={topic.id}
+                  type="button"
+                  onClick={() => handleSelectTopic(topic.id)}
+                  className="group flex items-start justify-between gap-6 border-t border-[#E6E3DC] py-6 text-left transition-colors hover:bg-white/60 px-2 -mx-2"
+                >
+                  <div className="flex items-start gap-4 min-w-0">
+                    <span className="font-mono text-xs font-medium text-[#6D28D9] pt-1 shrink-0">
+                      0{idx + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-lg font-semibold text-[#15131B] group-hover:text-[#6D28D9] transition-colors">
                         {topic.title}
                       </h3>
-                      <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                      <p className="mt-1 text-[15px] text-[#474454] leading-relaxed">
                         {topic.shortDescription}
                       </p>
                     </div>
-                    <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-cyan-700">
-                      <span>Explore topic</span>
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                    </div>
-                  </button>
-                );
-              })}
+                  </div>
+                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-[#8D889B] group-hover:text-[#6D28D9] group-hover:translate-x-0.5 transition-all" />
+                </button>
+              ))}
             </div>
           </section>
         )}
 
-        {/* Public Course Previews */}
+        {/* Curated Courses */}
         <section aria-labelledby="course-previews-heading">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E6E3DC] pb-5">
             <div>
               <h2
                 id="course-previews-heading"
-                className="font-display text-2xl font-black tracking-tight text-slate-900"
+                className="text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#15131B]"
               >
-                {activeTopic ? `${activeTopic.title} Courses` : 'Course Previews'}
+                {activeTopic ? `${activeTopic.title} courses` : 'Curated courses'}
               </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Inspect chapters, lesson counts, and difficulty before you enrol.
+              <p className="mt-1 text-[15px] text-[#474454]">
+                Structured lessons built around real decisions—free for registered learners.
               </p>
             </div>
             <Link
               to="/courses"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-700 hover:text-cyan-800"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#15131B] hover:text-[#6D28D9] transition-colors"
             >
-              <span>View full course catalogue</span>
+              <span>View all courses</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
           {loadingOverview && courses.length === 0 ? (
-            <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3].map((idx) => (
-                <div
-                  key={idx}
-                  className="h-52 animate-pulse rounded-2xl border border-slate-200 bg-white p-6"
-                />
+                <div key={idx} className="space-y-4">
+                  <div className="aspect-[16/10] w-full animate-pulse rounded-xl bg-[#ECE9E2]" />
+                  <div className="h-5 w-2/3 animate-pulse rounded bg-[#ECE9E2]" />
+                  <div className="h-10 w-full animate-pulse rounded bg-[#ECE9E2]" />
+                </div>
               ))}
             </div>
           ) : filteredCourses.length > 0 ? (
-            <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
               {filteredCourses.map((course) => (
-                <article
-                  key={course.id}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 transition-all hover:border-slate-300 hover:shadow-sm"
-                >
+                <article key={course.id} className="group flex flex-col justify-between">
                   <div>
-                    <p className="text-xs font-semibold text-cyan-700">
-                      {course.categoryName} · {course.level} ·{' '}
-                      {course.totalMinutes > 0 ? `${course.totalMinutes} min` : 'Self-paced'}
-                    </p>
-                    <h3 className="mt-2 font-display text-lg font-bold tracking-tight text-slate-900">
-                      {course.title}
-                    </h3>
-                    <p className="mt-2 text-sm text-slate-600 leading-relaxed line-clamp-2">
-                      {course.summary || course.description}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-                    <span className="text-xs font-medium text-slate-500 tabular-nums">
-                      {course.chapterCount} chapters · {course.contentCount} lessons
-                    </span>
                     <Link
                       to={`/courses/${course.slug || course.id}`}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-slate-900 hover:text-cyan-700"
+                      className="block overflow-hidden rounded-xl border border-[#E6E3DC]"
                     >
-                      <span>Preview</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <CourseArtwork
+                        title={course.title}
+                        categoryName={course.categoryName}
+                        slug={course.slug}
+                        thumbnailUrl={course.thumbnailUrl}
+                      />
+                    </Link>
+
+                    <div className="mt-4">
+                      {course.level && (
+                        <p className="text-xs font-medium text-[#6D28D9]">
+                          {course.level}
+                        </p>
+                      )}
+                      <h3 className="mt-1 text-xl font-semibold tracking-tight text-[#15131B] group-hover:text-[#6D28D9] transition-colors">
+                        <Link to={`/courses/${course.slug || course.id}`}>
+                          {course.title}
+                        </Link>
+                      </h3>
+                      <p className="mt-2 text-[15px] text-[#474454] leading-relaxed line-clamp-2">
+                        {course.summary || course.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-[#ECE9E2]">
+                    <Link
+                      to={`/courses/${course.slug || course.id}`}
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[#15131B] hover:text-[#6D28D9] transition-colors"
+                    >
+                      <span>Start learning</span>
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   </div>
                 </article>
               ))}
             </div>
           ) : (
-            <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-8 text-center">
-              <p className="font-display text-lg font-bold text-slate-900">
-                {activeTopic?.title} concepts are woven across our core courses
+            <div className="mt-8 border-y border-[#E6E3DC] py-12 text-center">
+              <p className="text-lg font-semibold text-[#15131B]">
+                {activeTopic?.title} concepts are covered across our core courses.
               </p>
-              <p className="mt-1.5 text-sm text-slate-600 max-w-lg mx-auto">
-                Browse the full published curriculum or test real numbers right now using our interactive financial calculators.
+              <p className="mt-1.5 text-[15px] text-[#474454] max-w-lg mx-auto">
+                View the full course catalogue or test scenarios right away in the calculators.
               </p>
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
                 <button
                   type="button"
                   onClick={() => handleSelectTopic('all')}
-                  className="rounded-xl bg-[#0A1124] px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800"
+                  className="rounded-lg bg-[#15131B] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#2A2635] transition-colors"
                 >
-                  Browse All Courses
+                  Browse all courses
                 </button>
                 <Link
                   to="/tools"
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                  className="text-sm font-medium text-[#15131B] hover:text-[#6D28D9] underline underline-offset-4"
                 >
-                  Try Calculators
+                  Open calculators
                 </Link>
               </div>
             </div>
           )}
         </section>
 
-        {/* Clear Public Access vs Free Student Account Distinction */}
+        {/* Clean Two-Column Split: Open Public Tools vs Free Student Account */}
         <section
           aria-labelledby="access-comparison-heading"
-          className="grid grid-cols-1 gap-6 lg:grid-cols-12"
+          className="border-t border-[#E6E3DC] pt-14 grid grid-cols-1 gap-12 lg:grid-cols-12"
         >
-          {/* Open Public Tools */}
-          <div className="lg:col-span-7 rounded-3xl border border-slate-200 bg-white p-7 sm:p-8">
+          {/* Left: Open Public Tools (Editorial Link List, zero nested cards) */}
+          <div className="lg:col-span-7">
             <h2
               id="access-comparison-heading"
-              className="font-display text-2xl font-black tracking-tight text-slate-900"
+              className="text-2xl font-semibold tracking-tight text-[#15131B]"
             >
-              No account required to explore
+              Open right away, no account needed
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Jump straight into real financial tools, plain-English guides, and full course outlines.
+            <p className="mt-2 text-[15px] text-[#474454] max-w-xl">
+              Try practical tools, plain-English definitions, and full course outlines before you sign up.
             </p>
 
-            <div className="mt-6 space-y-3">
+            <div className="mt-7 divide-y divide-[#E6E3DC] border-y border-[#E6E3DC]">
               <Link
                 to="/tools"
-                className="group flex items-center justify-between gap-4 rounded-2xl border border-slate-200 p-4 hover:border-cyan-400 hover:bg-cyan-50/30 transition-colors"
+                className="group flex items-center justify-between gap-6 py-5 transition-colors"
               >
-                <div className="flex items-start gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-900 group-hover:bg-[#0A1124] group-hover:text-cyan-400 transition-colors">
-                    <Calculator className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="font-display text-sm font-bold text-slate-900">
-                      9 Financial Calculators & Simulators
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-600">
-                      SIP, Compound Interest, Loan EMI, Inflation, Savings Goal, Profit & Loss, and more.
-                    </p>
-                  </div>
+                <div>
+                  <p className="text-base font-semibold text-[#15131B] group-hover:text-[#6D28D9] transition-colors">
+                    Financial Calculators
+                  </p>
+                  <p className="mt-0.5 text-sm text-[#474454]">
+                    Model SIPs, compound interest, loan EMIs, inflation, savings goals, and margins.
+                  </p>
                 </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-cyan-700" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#8D889B] group-hover:text-[#6D28D9] group-hover:translate-x-0.5 transition-all" />
               </Link>
 
               <Link
                 to="/resources"
-                className="group flex items-center justify-between gap-4 rounded-2xl border border-slate-200 p-4 hover:border-cyan-400 hover:bg-cyan-50/30 transition-colors"
+                className="group flex items-center justify-between gap-6 py-5 transition-colors"
               >
-                <div className="flex items-start gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-900 group-hover:bg-[#0A1124] group-hover:text-cyan-400 transition-colors">
-                    <FileText className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="font-display text-sm font-bold text-slate-900">
-                      Guides, Worksheets & Financial Glossary
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-600">
-                      Clear definitions for everyday terms, study articles, and built-in Read Aloud audio.
-                    </p>
-                  </div>
+                <div>
+                  <p className="text-base font-semibold text-[#15131B] group-hover:text-[#6D28D9] transition-colors">
+                    Guides &amp; Financial Glossary
+                  </p>
+                  <p className="mt-0.5 text-sm text-[#474454]">
+                    Plain-English definitions, study articles, and built-in Read Aloud narration.
+                  </p>
                 </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-cyan-700" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#8D889B] group-hover:text-[#6D28D9] group-hover:translate-x-0.5 transition-all" />
               </Link>
 
               <Link
                 to="/courses"
-                className="group flex items-center justify-between gap-4 rounded-2xl border border-slate-200 p-4 hover:border-cyan-400 hover:bg-cyan-50/30 transition-colors"
+                className="group flex items-center justify-between gap-6 py-5 transition-colors"
               >
-                <div className="flex items-start gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-900 group-hover:bg-[#0A1124] group-hover:text-cyan-400 transition-colors">
-                    <BookOpen className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="font-display text-sm font-bold text-slate-900">
-                      Full Course Outlines & Syllabi
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-600">
-                      Preview every chapter, learning objective, and time estimate before enrolling.
-                    </p>
-                  </div>
+                <div>
+                  <p className="text-base font-semibold text-[#15131B] group-hover:text-[#6D28D9] transition-colors">
+                    Course Outlines
+                  </p>
+                  <p className="mt-0.5 text-sm text-[#474454]">
+                    Read chapter syllabi and see what each track covers before enrolling.
+                  </p>
                 </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-cyan-700" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#8D889B] group-hover:text-[#6D28D9] group-hover:translate-x-0.5 transition-all" />
               </Link>
             </div>
           </div>
 
-          {/* Free Student Account Features */}
-          <div className="lg:col-span-5 flex flex-col justify-between rounded-3xl border border-slate-800 bg-[#0A1124] p-7 sm:p-8 text-white">
+          {/* Right: Free Student Account Editorial Panel */}
+          <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl bg-[#14121A] p-8 sm:p-9 text-white">
             <div>
-              <h3 className="font-display text-2xl font-black tracking-tight text-white">
-                Save progress & play daily challenges
+              <h3 className="text-2xl font-semibold tracking-tight text-white">
+                Save progress with a free account
               </h3>
-              <p className="mt-2 text-sm text-slate-300 leading-relaxed">
-                Creating a free account takes less than a minute and keeps your learning synced across devices.
+              <p className="mt-2.5 text-[15px] text-[#B8B3C5] leading-relaxed">
+                Keep your lessons, quizzes, Coins, and reading preferences synced across devices.
               </p>
 
-              <ul className="mt-6 space-y-3.5 text-sm text-slate-200">
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-cyan-400 mt-0.5" />
-                  <span>Step-by-step interactive lessons inside structured chapters</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Gamepad2 className="h-4 w-4 shrink-0 text-cyan-400 mt-0.5" />
-                  <span>Daily challenges, quizzes, and spaced-repetition flashcards</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Coins className="h-4 w-4 shrink-0 text-amber-400 mt-0.5" />
-                  <span>Earn Coins, streaks, levels, and milestone achievements</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Volume2 className="h-4 w-4 shrink-0 text-cyan-400 mt-0.5" />
-                  <span>Built-in Read Aloud narration and optional study sound controls</span>
-                </li>
+              <ul className="mt-6 space-y-3 border-t border-[#262330] pt-6 text-sm text-[#D8D4E2]">
+                <li>Structured lessons with built-in Read Aloud audio</li>
+                <li>Daily real-world scenarios, quizzes, and flashcards</li>
+                <li>Coins, streaks, and milestone tracking</li>
               </ul>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 to={user ? '/student' : '/register'}
-                className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-cyan-300 transition-colors"
+                className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#15131B] hover:bg-[#F3F1EC] transition-colors"
               >
-                <span>{user ? 'Open Student Portal' : 'Get Started Free'}</span>
-                <ArrowRight className="h-4 w-4" />
+                <span>{user ? 'Open Student Portal' : 'Get started free'}</span>
+                <ArrowRight className="h-4 w-4 text-[#6D28D9]" />
               </Link>
               {!user && (
                 <Link
                   to="/login"
-                  className="px-3 py-2 text-sm font-semibold text-slate-300 hover:text-white transition-colors"
+                  className="text-sm font-medium text-[#C8C4D4] hover:text-white transition-colors"
                 >
-                  Sign In
+                  Sign in
                 </Link>
               )}
             </div>

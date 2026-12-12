@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, XCircle, ArrowRight, RotateCcw, Coins, Sparkles } from 'lucide-react';
+import { CheckCircle2, XCircle, ArrowRight, RotateCcw } from 'lucide-react';
 import {
   PUBLIC_CHALLENGES,
   evaluatePublicChallenge,
@@ -51,45 +51,46 @@ export const PublicInteractiveChallenge: React.FC<PublicInteractiveChallengeProp
   };
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 lg:p-10 shadow-sm">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-5">
-        <h3 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-slate-900 text-balance">
+    <div className="rounded-2xl border border-[#E6E3DC] bg-white p-6 sm:p-8 lg:p-9">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#EFECE6] pb-5">
+        <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#15131B] text-balance">
           {challenge.title}
         </h3>
 
         <SectionScroller
           items={PUBLIC_CHALLENGES.map((item, idx) => ({
             id: item.id,
-            label: `Challenge ${idx + 1} of ${PUBLIC_CHALLENGES.length}`,
+            label: `Question ${idx + 1} of ${PUBLIC_CHALLENGES.length}`,
           }))}
           activeId={challenge.id}
           onChange={handleSwitchById}
           prevAriaLabel="Previous challenge"
           nextAriaLabel="Next challenge"
-          className="sm:max-w-[230px]"
+          variant="light"
+          className="sm:max-w-[235px]"
         />
       </div>
 
       {/* Scenario Prompt */}
-      <p className="mt-6 text-base sm:text-lg leading-relaxed text-slate-700 font-medium">
+      <p className="mt-6 text-base sm:text-[1.0625rem] leading-relaxed text-[#2D2A38]">
         {challenge.scenario}
       </p>
 
       {/* Interactive Options */}
-      <div className="mt-6 space-y-3" role="group" aria-label="Answer choices">
+      <div className="mt-6 divide-y divide-[#EFECE6] border-y border-[#EFECE6]" role="group" aria-label="Answer choices">
         {challenge.options.map((opt, idx) => {
           const isSelected = selectedIndex === idx;
           const isCorrectOption = result && idx === result.correctIndex;
           const isWrongSelection = result && isSelected && !result.isCorrect;
 
-          let optionStyle =
-            'border-slate-200 bg-slate-50/70 hover:border-cyan-400 hover:bg-cyan-50/40 text-slate-800';
+          let rowStyle =
+            'bg-white hover:bg-[#FAF9F6] text-[#15131B]';
           if (isCorrectOption) {
-            optionStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950';
+            rowStyle = 'bg-emerald-50/70 text-emerald-950';
           } else if (isWrongSelection) {
-            optionStyle = 'border-rose-400 bg-rose-50 text-rose-950';
+            rowStyle = 'bg-rose-50/70 text-rose-950';
           } else if (result) {
-            optionStyle = 'border-slate-200 bg-white text-slate-500 opacity-75';
+            rowStyle = 'bg-white text-[#7A7587]';
           }
 
           return (
@@ -98,29 +99,29 @@ export const PublicInteractiveChallenge: React.FC<PublicInteractiveChallengeProp
               type="button"
               disabled={Boolean(result)}
               onClick={() => handleSelectOption(idx)}
-              className={`flex w-full items-start gap-3.5 rounded-2xl border p-4 text-left transition-all ${
-                result ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'
-              } ${optionStyle}`}
+              className={`flex w-full items-start gap-4 px-3 py-4 text-left transition-colors ${
+                result ? 'cursor-default' : 'cursor-pointer'
+              } ${rowStyle}`}
             >
               <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold font-mono ${
                   isCorrectOption
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-emerald-700 text-white'
                     : isWrongSelection
-                      ? 'bg-rose-600 text-white'
-                      : 'bg-white border border-slate-200 text-slate-700'
+                      ? 'bg-rose-700 text-white'
+                      : 'border border-[#DDD9D0] bg-[#FAF9F6] text-[#474454]'
                 }`}
               >
                 {opt.label}
               </span>
-              <span className="flex-1 text-sm sm:text-base font-medium leading-snug pt-0.5">
+              <span className="flex-1 text-[15px] sm:text-base font-medium leading-snug pt-0.5">
                 {opt.text}
               </span>
               {isCorrectOption && (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 mt-0.5" aria-hidden="true" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700 mt-0.5" aria-hidden="true" />
               )}
               {isWrongSelection && (
-                <XCircle className="h-5 w-5 shrink-0 text-rose-600 mt-0.5" aria-hidden="true" />
+                <XCircle className="h-5 w-5 shrink-0 text-rose-700 mt-0.5" aria-hidden="true" />
               )}
             </button>
           );
@@ -132,59 +133,45 @@ export const PublicInteractiveChallenge: React.FC<PublicInteractiveChallengeProp
         <div
           role="status"
           aria-live="polite"
-          className={`mt-6 rounded-2xl border p-5 sm:p-6 ${
-            result.isCorrect
-              ? 'border-emerald-200 bg-emerald-50/70'
-              : 'border-amber-200 bg-amber-50/70'
-          }`}
+          className="mt-6 space-y-3 rounded-xl bg-[#FAF9F6] border border-[#E6E3DC] p-5 sm:p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              {result.isCorrect ? (
-                <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-              ) : (
-                <Sparkles className="h-5 w-5 text-amber-600" />
-              )}
-              <p className="font-display text-base font-bold text-slate-900">
-                {result.isCorrect ? 'Spot on — you beat the bank.' : 'Not quite — here is the catch.'}
-              </p>
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700">
-              <Coins className="h-3.5 w-3.5 text-amber-500" />
+            <p className="text-base font-semibold text-[#15131B]">
+              {result.isCorrect ? 'Spot on.' : 'Not quite — here is why.'}
+            </p>
+            <span className="font-mono text-xs font-medium text-[#6D28D9]">
               {result.rewardPreview}
             </span>
           </div>
 
-          <p className="mt-2.5 text-sm leading-relaxed text-slate-700">{result.explanation}</p>
-          <p className="mt-3 text-xs font-semibold text-slate-900">
-            Key rule: <span className="font-medium text-slate-700">{result.takeaway}</span>
+          <p className="text-[15px] leading-relaxed text-[#474454]">{result.explanation}</p>
+          <p className="text-sm text-[#15131B]">
+            <span className="font-semibold">Key takeaway:</span>{' '}
+            <span className="text-[#474454]">{result.takeaway}</span>
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="pt-2 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={handleNextChallenge}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#DDD9D0] bg-white px-4 py-2 text-sm font-medium text-[#15131B] hover:border-[#15131B]/40 transition-colors"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Try Next Challenge</span>
+              <span>Try another question</span>
             </button>
             <Link
               to={isLoggedIn ? '/student?tab=play' : '/register'}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0A1124] px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#15131B] px-4 py-2 text-sm font-medium text-white hover:bg-[#2A2635] transition-colors"
             >
-              <span>{isLoggedIn ? 'Play Daily Challenges' : 'Keep Playing Free'}</span>
-              <ArrowRight className="h-3.5 w-3.5 text-cyan-400" />
+              <span>{isLoggedIn ? 'Open daily challenges' : 'Keep practicing free'}</span>
+              <ArrowRight className="h-3.5 w-3.5 text-[#C4B5FD]" />
             </Link>
           </div>
         </div>
       ) : (
-        <div className="mt-5 flex items-center justify-between text-xs text-slate-500">
-          <span>Pick an answer above to see the explanation immediately.</span>
-          <span className="hidden sm:inline font-medium text-slate-400">
-            Challenge {challengeIndex + 1} of {PUBLIC_CHALLENGES.length}
-          </span>
-        </div>
+        <p className="mt-5 text-sm text-[#6E6A7C]">
+          Choose an option to see the explanation right away.
+        </p>
       )}
     </div>
   );

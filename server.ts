@@ -29,6 +29,7 @@ import {
 } from './src/server/security.ts';
 import { calculateCourseProgress } from './src/utils/financialCalculators.ts';
 import { validateUsername, normalizeUsername } from './src/utils/usernameValidation.ts';
+import { createDictionaryRouter } from './src/server/dictionaryRoutes.ts';
 import type {
   UserRecord,
   AdministratorPermission,
@@ -4144,6 +4145,32 @@ app.delete(
     await dbEngine.saveAsync();
     res.json({ success: true });
   }
+);
+
+// Helper to optionally resolve authenticated user on public/hybrid endpoints
+function tryResolveUser(req: Request): UserRecord | null {
+  const authHeader = req.headers.authorization;
+  const bearerToken =
+    authHeader && authHeader.startsWith('Bearer ')
+      ? authHeader.slice('Bearer '.length).trim()
+      : '';
+  const cookieToken = parseCookieHeader(req.headers.cookie, SESSION_COOKIE_NAME) || '';
+  const token = bearerToken || cookieToken;
+  if (!token) return null;
+  const payload = verifyAuthToken(token);
+  if (!payload) return null;
+  const user = dbEngine.getState().users.find((u) => u.id === payload.sub);
+  return user && user.isActive ? user : null;
+}
+
+// Mount CoinEdu Financial Dictionary, Notes, Multi-Format Assessments, Mastery, Specialist & Admin APIs
+app.use(
+  '/api',
+  createDictionaryRouter({
+    requireAuth,
+    requireAdmin,
+    tryResolveUser,
+  })
 );
 
 // Explicit JSON 404 handler for any unmatched /api/* route

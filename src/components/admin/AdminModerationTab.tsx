@@ -65,23 +65,23 @@ export const AdminModerationTab: React.FC<AdminModerationTabProps> = ({
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+    <div className="rounded-xl border border-[#E6E3DC] bg-white p-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-bold text-slate-900">
+          <h2 className="text-base font-semibold text-[#15131B]">
             Community Report Moderation Queue ({reports.length})
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[#6E6A7C]">
             Review student-reported community Q&A posts, dismiss valid discussions, or remove inappropriate posts.
           </p>
         </div>
       </div>
 
       {reports.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-10 text-center">
+        <div className="rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] p-10 text-center">
           <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600" />
-          <p className="mt-2 text-sm font-bold text-slate-900">No Open Community Reports</p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-2 text-sm font-semibold text-[#15131B]">No Open Community Reports</p>
+          <p className="mt-1 text-xs text-[#6E6A7C]">
             All reported community discussions have been reviewed.
           </p>
         </div>
@@ -100,13 +100,13 @@ export const AdminModerationTab: React.FC<AdminModerationTabProps> = ({
                       Reported by {rpt.reporterName}
                       {rpt.reporterUsername ? ` (@${rpt.reporterUsername})` : ''}
                     </span>
-                    <span className="text-slate-400">·</span>
-                    <span className="font-mono text-[11px] text-slate-500">
+                    <span className="text-[#6E6A7C]">·</span>
+                    <span className="font-mono text-[11px] text-[#6E6A7C]">
                       {new Date(rpt.createdAt).toLocaleString()}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-800">
-                    <strong className="text-slate-900">Reason:</strong> {rpt.reason}
+                  <p className="text-xs text-[#474454]">
+                    <strong className="text-[#15131B]">Reason:</strong> {rpt.reason}
                   </p>
                 </div>
 
@@ -114,7 +114,7 @@ export const AdminModerationTab: React.FC<AdminModerationTabProps> = ({
                   <button
                     type="button"
                     onClick={() => handleDismissReport(rpt.id)}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="rounded-lg border border-[#DDD9D0] bg-white px-3 py-1.5 text-xs font-semibold text-[#474454] hover:bg-[#FAF9F6]"
                   >
                     Dismiss Report
                   </button>
@@ -132,11 +132,11 @@ export const AdminModerationTab: React.FC<AdminModerationTabProps> = ({
               </div>
 
               {rpt.post ? (
-                <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-1.5 text-xs">
-                  <div className="flex flex-wrap items-center gap-2 text-slate-500">
-                    <span className="font-semibold text-slate-900">{rpt.post.authorName}</span>
+                <div className="rounded-lg border border-[#E6E3DC] bg-white p-4 space-y-1.5 text-xs">
+                  <div className="flex flex-wrap items-center gap-2 text-[#6E6A7C]">
+                    <span className="font-semibold text-[#15131B]">{rpt.post.authorName}</span>
                     {rpt.post.authorUsername && (
-                      <span className="text-cyan-700">@{rpt.post.authorUsername}</span>
+                      <span className="text-[#6D28D9]">@{rpt.post.authorUsername}</span>
                     )}
                     <span>·</span>
                     <span>{rpt.post.repliesCount} replies</span>
@@ -147,11 +147,11 @@ export const AdminModerationTab: React.FC<AdminModerationTabProps> = ({
                       </>
                     )}
                   </div>
-                  <p className="font-bold text-slate-900">{rpt.post.title}</p>
-                  <p className="text-slate-700 whitespace-pre-line">{rpt.post.body}</p>
+                  <p className="font-semibold text-[#15131B]">{rpt.post.title}</p>
+                  <p className="text-[#474454] whitespace-pre-line">{rpt.post.body}</p>
                 </div>
               ) : (
-                <p className="text-xs italic text-slate-500">
+                <p className="text-xs italic text-[#6E6A7C]">
                   The referenced post has already been deleted. You may dismiss this report.
                 </p>
               )}

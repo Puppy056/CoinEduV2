@@ -18,248 +18,184 @@ import {
   HelpCircle,
   Lock,
   Sparkles,
-  Landmark,
-  Briefcase,
-  Percent,
-  Scale,
-  PiggyBank,
-  LineChart,
-  Gamepad2,
-  Coins,
-  Trophy,
-  Volume2,
-  Compass,
-  Award,
-  HeartHandshake,
 } from 'lucide-react';
 import { useAuth, type PublicCourseSummary } from '../context/AuthContext';
 import { SectionScroller } from '../components/SectionScroller';
 import { GoogleAuthButton } from '../components/GoogleAuthButton';
 import { BrandLogo } from '../components/BrandLogo';
-import { PublicInteractiveChallenge } from '../components/PublicInteractiveChallenge';
 import { SafeMarkdown } from '../components/SafeMarkdown';
 import { ReadAloudBar, SpeakButton } from '../components/ReadAloudBar';
 import { RevealSection } from '../components/MotionPrimitives';
-import { PUBLIC_TOPICS, calculateMiniSip } from '../utils/publicChallenges';
 import { validateUsername } from '../utils/usernameValidation';
 import { sanitizeInternalRedirect } from '../utils/redirectUtils';
 import type { EducationalResource, Chapter, LearningContent } from '../types/models';
 
 // ============================================================================
-// 1. HOMEPAGE — 6 Focused, Curated Sections
+// 1. HOMEPAGE
 // ============================================================================
-
-const HOME_TOPIC_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  'money-banking': Landmark,
-  'business-accounting': Briefcase,
-  'loans-interest': Percent,
-  'taxes-government': Scale,
-  'saving-investing': PiggyBank,
-  'financial-markets': LineChart,
-};
-
-type ExperienceTabId = 'lessons' | 'challenges' | 'quizzes' | 'calculators' | 'progress';
-
-const EXPERIENCE_TABS: Array<{
-  id: ExperienceTabId;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-}> = [
-  { id: 'lessons', label: 'Interactive lessons', icon: BookOpen },
-  { id: 'challenges', label: 'Daily challenges', icon: Gamepad2 },
-  { id: 'quizzes', label: 'Financial quizzes', icon: HelpCircle },
-  { id: 'calculators', label: 'Calculators & simulators', icon: Calculator },
-  { id: 'progress', label: 'Achievements & progress', icon: Trophy },
-];
 
 export const HomePage: React.FC = () => {
   const { overview, user } = useAuth();
+
   const brandName = overview?.branding.brandName || 'CoinEdu';
-
-  const [activeExperience, setActiveExperience] = useState<ExperienceTabId>('lessons');
-  const [miniSipAmount, setMiniSipAmount] = useState(2000);
-  const [miniSipYears, setMiniSipYears] = useState(10);
-  const miniSipResult = calculateMiniSip(miniSipAmount, 12, miniSipYears);
-
-  const howSteps = [
-    {
-      number: '01',
-      title: 'Discover',
-      caption: 'Pick a real-world money topic that actually sparks your curiosity.',
-      previewLabel: '6 Topics · Beginner Friendly',
-      icon: Compass,
-    },
-    {
-      number: '02',
-      title: 'Play',
-      caption: 'Test your instincts on daily scenarios, quizzes, and live calculators.',
-      previewLabel: '30-Sec Scenarios & Tools',
-      icon: Gamepad2,
-    },
-    {
-      number: '03',
-      title: 'Learn',
-      caption: 'Move through bite-sized chapters with Read Aloud narration and flashcards.',
-      previewLabel: 'Short Chapters · Audio Ready',
-      icon: BookOpen,
-    },
-    {
-      number: '04',
-      title: 'Progress',
-      caption: 'Build streaks, earn Coins, and track every concept you master.',
-      previewLabel: 'Coins · Streaks · Levels',
-      icon: Award,
-    },
-  ];
+  const courses = overview?.courses || [];
 
   return (
     <div className="bg-slate-50 text-slate-900">
-      {/* ================================================================ */}
-      {/* SECTION A — HERO                                                 */}
-      {/* ================================================================ */}
-      <section className="relative overflow-hidden border-b border-slate-800 bg-[#0A1124] text-white">
+      {/* Section 2 & 3: CoinEdu Branding & Hero Section Introducing Financial Education */}
+      <section className="relative overflow-hidden bg-[#0A1124] text-white border-b border-slate-800">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-32 right-0 h-96 w-96 rounded-full bg-cyan-500/10 blur-3xl"
+          className="pointer-events-none absolute -top-28 right-0 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl"
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-amber-400/5 blur-3xl"
-        />
-
-        <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            {/* Hero Copy */}
-            <div className="lg:col-span-7">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-22">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-7 space-y-6">
               <motion.h1
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-black leading-[1.06] tracking-tight text-white text-balance"
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl leading-[1.12]"
               >
-                Understand the money behind everything.
+                Structured Financial Education for Everyday Decisions and Long-Term Literacy
               </motion.h1>
 
               <motion.p
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-slate-300"
+                transition={{ duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                className="max-w-2xl text-base sm:text-lg text-slate-300 leading-relaxed"
               >
-                Explore money, banking, business, taxes and finance through interactive lessons, challenges and experiences.
+                Learn personal finance, investing fundamentals, business accounting, economics, and financial markets through structured chapters, interactive quizzes, flashcards, and mathematical financial calculators.
               </motion.p>
 
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-8 flex flex-wrap items-center gap-4"
+                transition={{ duration: 0.4, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-wrap items-center gap-4 pt-2"
               >
                 <Link
-                  to={user ? '/student' : '/register'}
-                  className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-6 py-3.5 text-sm font-bold text-slate-950 hover:bg-cyan-300 transition-all active:scale-[0.98]"
+                  to="/courses"
+                  className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-cyan-400 transition-all active:scale-[0.98] whitespace-nowrap shrink-0"
                 >
-                  <span>{user ? 'Continue Learning' : 'Get Started'}</span>
+                  <span>Browse Available Courses</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-
                 {!user ? (
                   <Link
-                    to="/login"
-                    className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/60 px-5 py-3.5 text-sm font-semibold text-white hover:border-slate-500 hover:bg-slate-800/80 transition-colors"
+                    to="/register"
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/80 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition-all active:scale-[0.98] whitespace-nowrap shrink-0"
                   >
-                    <span>Sign In</span>
+                    <span>Register Free Student Account</span>
                   </Link>
                 ) : (
                   <Link
-                    to="/explore"
-                    className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/60 px-5 py-3.5 text-sm font-semibold text-white hover:border-slate-500 hover:bg-slate-800/80 transition-colors"
+                    to={
+                      user.roleName === 'ADMIN' || user.roleName === 'SUPER_ADMIN'
+                        ? '/admin'
+                        : '/student'
+                    }
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/80 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition-all active:scale-[0.98] whitespace-nowrap shrink-0"
                   >
-                    <span>Explore Topics</span>
+                    <span>
+                      {user.roleName === 'ADMIN' || user.roleName === 'SUPER_ADMIN'
+                        ? 'Open Admin Dashboard'
+                        : 'Open Student Dashboard'}
+                    </span>
                   </Link>
                 )}
-
-                <a
-                  href="#try-challenge"
-                  className="text-xs font-semibold text-slate-300 hover:text-cyan-400 transition-colors px-1 py-2"
-                >
-                  Try a 30-sec challenge ↓
-                </a>
               </motion.div>
-
-              <p className="mt-7 text-xs text-slate-400">
-                Free to start · Built for learners aged 15–21 & curious beginners · Interactive tools open right away
-              </p>
             </div>
 
-            {/* Compact Visual Preview of the Learning Experience */}
+            {/* Restrained Animated Compounding Growth Illustration */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.97, y: 12 }}
+              initial={{ opacity: 0, scale: 0.96, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-5 flex flex-col items-center lg:items-end"
+              transition={{ duration: 0.5, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-5"
             >
-              <div className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900/80 p-6 shadow-2xl shadow-slate-950/60">
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-cyan-400">Chapter 01 · Money & Inflation</span>
-                  <span className="inline-flex items-center gap-1 text-amber-300 tabular-nums">
-                    <Coins className="h-3.5 w-3.5" />
-                    +25 Coins
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <div>
+                    <p className="text-xs font-semibold text-cyan-400">Compounding Curve</p>
+                    <p className="text-[11px] text-slate-400">Principal vs. Compound Growth Over Time</p>
+                  </div>
+                  <span className="font-mono text-xs font-semibold text-amber-400 tabular-nums">
+                    +12% p.a.
                   </span>
                 </div>
 
-                <h2 className="mt-2 font-display text-lg font-bold text-white leading-snug">
-                  Why ₹10,000 today buys less next year
-                </h2>
-
-                <div className="mt-5 space-y-2.5">
-                  {[
-                    { title: '1. Savings interest vs. rising prices', status: 'Done', done: true },
-                    { title: '2. Real vs. nominal purchasing power', status: 'Done', done: true },
-                    { title: '3. Quick check: Beat the bank', status: 'Play →', done: false },
-                  ].map((lesson) => (
-                    <div
-                      key={lesson.title}
-                      className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
-                        lesson.done
-                          ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-200'
-                          : 'border-cyan-400/35 bg-cyan-400/10 text-white'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2">
-                        <CheckCircle2
-                          className={`h-3.5 w-3.5 shrink-0 ${
-                            lesson.done ? 'text-emerald-400' : 'text-cyan-400'
-                          }`}
-                        />
-                        <span>{lesson.title}</span>
-                      </span>
-                      <span className="text-[11px] font-semibold shrink-0">{lesson.status}</span>
-                    </div>
+                <svg
+                  viewBox="0 0 360 170"
+                  role="img"
+                  aria-label="Animated financial compounding curve comparing linear principal contributions with exponential compound growth"
+                  className="mt-4 w-full h-auto"
+                >
+                  <defs>
+                    <linearGradient id="coineduCompoundFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.28" />
+                      <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.01" />
+                    </linearGradient>
+                  </defs>
+                  {/* Subtle horizontal guide lines */}
+                  {[35, 75, 115, 150].map((y) => (
+                    <line
+                      key={y}
+                      x1="12"
+                      y1={y}
+                      x2="348"
+                      y2={y}
+                      stroke="#1e293b"
+                      strokeWidth="1"
+                    />
                   ))}
-                </div>
+                  {/* Area under compound curve */}
+                  <motion.path
+                    d="M 16 148 Q 130 136 220 96 T 344 24 L 344 150 L 16 150 Z"
+                    fill="url(#coineduCompoundFill)"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.7, delay: 0.3 }}
+                  />
+                  {/* Linear principal baseline */}
+                  <motion.path
+                    d="M 16 148 L 344 92"
+                    fill="none"
+                    stroke="#64748b"
+                    strokeWidth="2"
+                    strokeDasharray="5 5"
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 0.9, delay: 0.2, ease: 'easeOut' }}
+                  />
+                  {/* Compound growth curve */}
+                  <motion.path
+                    d="M 16 148 Q 130 136 220 96 T 344 24"
+                    fill="none"
+                    stroke="#22d3ee"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 1.05, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  />
+                  {/* Endpoint highlight */}
+                  <motion.circle
+                    cx="344"
+                    cy="24"
+                    r="5"
+                    fill="#fbbf24"
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.3, delay: 1.1 }}
+                  />
+                </svg>
 
-                <div className="mt-5 border-t border-slate-800 pt-4">
-                  <div className="flex items-center gap-3">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
-                      <div className="h-full w-2/3 rounded-full bg-cyan-400" />
-                    </div>
-                    <span className="text-[11px] font-semibold text-slate-400 tabular-nums">
-                      2 / 3 lessons
-                    </span>
-                  </div>
-                  <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
-                    <span className="inline-flex items-center gap-1.5 text-slate-300">
-                      <Volume2 className="h-3.5 w-3.5 text-cyan-400" />
-                      Read Aloud ready
-                    </span>
-                    <a
-                      href="#try-challenge"
-                      className="font-semibold text-cyan-400 hover:text-cyan-300"
-                    >
-                      Try question below →
-                    </a>
-                  </div>
+                <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+                  <span>Year 1 · Foundation</span>
+                  <span>Year 5 · Discipline</span>
+                  <span className="text-cyan-400 font-semibold">Year 15 · Compounding</span>
                 </div>
               </div>
             </motion.div>
@@ -267,417 +203,81 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* ================================================================ */}
-      {/* SECTION B — TRY SOMETHING INTERACTIVE                            */}
-      {/* ================================================================ */}
-      <RevealSection className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <div id="try-challenge" className="scroll-mt-24">
-          <div className="mb-8 text-center">
-            <h2 className="font-display text-3xl sm:text-4xl font-black tracking-tight text-slate-900 text-balance">
-              Test your instincts before you join.
+      {/* Section 4: Featured Courses */}
+      <RevealSection className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Featured Financial Education Courses
             </h2>
-            <p className="mt-2.5 text-sm sm:text-base text-slate-600 max-w-xl mx-auto">
-              Real financial intuition starts with one question. Pick an option to see how {brandName} teaches.
-            </p>
           </div>
-
-          <PublicInteractiveChallenge isLoggedIn={Boolean(user)} />
+          <Link
+            to="/courses"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-700 hover:text-cyan-800"
+          >
+            <span>Explore all {courses.length} courses</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
-      </RevealSection>
 
-      {/* ================================================================ */}
-      {/* SECTION C — WHAT CAN YOU EXPLORE? (6 Clean Topic Cards)          */}
-      {/* ================================================================ */}
-      <section className="border-y border-slate-200 bg-white">
-        <RevealSection className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="font-display text-3xl sm:text-4xl font-black tracking-tight text-slate-900 text-balance">
-              Six pillars of real-world money.
-            </h2>
-            <Link
-              to="/explore"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-700 hover:text-cyan-800 whitespace-nowrap"
+        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {courses.slice(0, 6).map((course) => (
+            <div
+              key={course.id}
+              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 hover:border-cyan-500/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
             >
-              <span>Browse all topics</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {PUBLIC_TOPICS.map((topic) => {
-              const Icon = HOME_TOPIC_ICONS[topic.id] || Compass;
-              return (
-                <Link
-                  key={topic.id}
-                  to={`/explore?topic=${topic.id}`}
-                  className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/50 p-6 transition-all hover:border-cyan-400 hover:bg-white hover:shadow-md"
-                >
-                  <div>
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0A1124] text-cyan-400 transition-transform group-hover:scale-105">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="mt-5 font-display text-lg font-bold text-slate-900 group-hover:text-cyan-800">
-                      {topic.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                      {topic.shortDescription}
-                    </p>
-                  </div>
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-200/70 pt-3.5 text-xs font-semibold text-slate-500 group-hover:text-cyan-700">
-                    <span>Inside: {topic.exampleConcept}</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </RevealSection>
-      </section>
-
-      {/* ================================================================ */}
-      {/* SECTION D — HOW COINEDU WORKS (4 Visual Steps)                   */}
-      {/* ================================================================ */}
-      <RevealSection className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <div className="max-w-2xl">
-          <h2 className="font-display text-3xl sm:text-4xl font-black tracking-tight text-slate-900 text-balance">
-            How {brandName} works.
-          </h2>
-        </div>
-
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {howSteps.map((step) => {
-            const Icon = step.icon;
-            return (
-              <div
-                key={step.number}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6"
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-cyan-700">
-                      {step.number}
-                    </span>
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-900">
-                      <Icon className="h-4 w-4" />
-                    </div>
-                  </div>
-                  <h3 className="mt-5 font-display text-xl font-bold text-slate-900">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                    {step.caption}
-                  </p>
-                </div>
-                <p className="mt-5 border-t border-slate-100 pt-3 text-[11px] font-semibold text-slate-500">
-                  {step.previewLabel}
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">{course.title}</h3>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed line-clamp-3">
+                  {course.summary}
                 </p>
               </div>
-            );
-          })}
+
+              <div className="mt-6 pt-4 border-t border-slate-100">
+                <div className="flex items-center gap-3">
+                  <Link
+                    to={`/courses/${course.slug}`}
+                    className="w-full rounded-lg bg-[#0A1124] px-4 py-2.5 text-center text-xs font-semibold text-white hover:bg-slate-800 transition-all active:scale-[0.98]"
+                  >
+                    View Course & Curriculum
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </RevealSection>
 
-      {/* ================================================================ */}
-      {/* SECTION E — EXPLORE THE EXPERIENCE (Curated Interactive Tabs)    */}
-      {/* ================================================================ */}
-      <section className="border-y border-slate-800 bg-[#0A1124] text-white">
-        <RevealSection className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-3xl sm:text-4xl font-black tracking-tight text-white text-balance">
-                Everything you need to build real money confidence.
-              </h2>
-            </div>
-            <Link
-              to="/tools"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-400 hover:text-cyan-300 whitespace-nowrap"
-            >
-              <span>Try public calculators now</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <SectionScroller
-            items={EXPERIENCE_TABS.map((tab) => ({ id: tab.id, label: tab.label }))}
-            activeId={activeExperience}
-            onChange={(nextId) => setActiveExperience(nextId)}
-            prevAriaLabel="Previous feature preview"
-            nextAriaLabel="Next feature preview"
-            className="mt-8"
-          />
-
-          {/* Curated Preview Surface */}
-          <div className="mt-6 rounded-3xl border border-slate-800 bg-slate-900/70 p-6 sm:p-8">
-            {activeExperience === 'lessons' && (
-              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
-                <div className="lg:col-span-6 space-y-4">
-                  <h3 className="font-display text-2xl font-black text-white">
-                    Short, visual lessons you can read or listen to.
-                  </h3>
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                    Every course breaks complex finance into clear 5-minute chapters with plain examples, real Indian rupee scenarios, and built-in Read Aloud audio.
-                  </p>
-                  <Link
-                    to="/explore"
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-400 hover:text-cyan-300"
-                  >
-                    <span>Preview course outlines</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-                <div className="lg:col-span-6 rounded-2xl border border-slate-800 bg-[#0A1124] p-5 space-y-3">
-                  <div className="flex items-center justify-between text-xs text-slate-400">
-                    <span className="font-semibold text-white">Chapter 02 · Smart Banking & UPI</span>
-                    <span className="inline-flex items-center gap-1 text-cyan-400">
-                      <Volume2 className="h-3.5 w-3.5" /> Read Aloud
-                    </span>
-                  </div>
-                  {[
-                    { title: '1. Savings vs. Current vs. FD Accounts', done: true },
-                    { title: '2. How Inflation Erodes Idle Cash', done: true },
-                    { title: '3. Spotting UPI & Phishing Scams', done: false },
-                  ].map((item) => (
-                    <div
-                      key={item.title}
-                      className={`flex items-center justify-between rounded-xl border px-4 py-3 text-xs font-medium ${
-                        item.done
-                          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
-                          : 'border-cyan-500/40 bg-cyan-500/10 text-white'
-                      }`}
-                    >
-                      <span>{item.title}</span>
-                      <span>{item.done ? 'Completed' : 'Up next →'}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {activeExperience === 'challenges' && (
-              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
-                <div className="lg:col-span-6 space-y-4">
-                  <h3 className="font-display text-2xl font-black text-white">
-                    Make a decision, see the real-world outcome.
-                  </h3>
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                    Practice real choices—like comparing credit cards, budgeting a first stipend, or evaluating an investment pitch—without risking a single rupee.
-                  </p>
-                  <Link
-                    to={user ? '/student?tab=play' : '/register'}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-400 hover:text-cyan-300"
-                  >
-                    <span>{user ? 'Open Play Arena' : 'Start playing free'}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-                <div className="lg:col-span-6 rounded-2xl border border-slate-800 bg-[#0A1124] p-5 space-y-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-amber-300">Daily Scenario · Streak Day 4</span>
-                    <span className="font-semibold text-cyan-400 tabular-nums">+25 Coins</span>
-                  </div>
-                  <p className="text-sm font-semibold text-white">
-                    “Your first internship pays ₹15,000/month. What is the strongest first step before buying stocks?”
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs">
-                    <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-emerald-200 font-medium">
-                      Build a 3-month emergency buffer first
-                    </div>
-                    <div className="rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2.5 text-slate-400">
-                      Put 100% into a trending stock tip
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeExperience === 'quizzes' && (
-              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
-                <div className="lg:col-span-6 space-y-4">
-                  <h3 className="font-display text-2xl font-black text-white">
-                    Lock in concepts with quick checks and flashcards.
-                  </h3>
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                    Every quiz explains the “why” behind each answer, and spaced-repetition flashcards help you remember financial terms effortlessly.
-                  </p>
-                  <Link
-                    to="/resources?tab=glossary"
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-400 hover:text-cyan-300"
-                  >
-                    <span>Browse financial glossary</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-                <div className="lg:col-span-6 rounded-2xl border border-slate-800 bg-[#0A1124] p-5 space-y-4">
-                  <div className="flex items-center justify-between text-xs text-slate-400">
-                    <span>Flashcard Preview · Flip to review</span>
-                    <span className="text-emerald-400 font-semibold">Mastered · 88%</span>
-                  </div>
-                  <div className="rounded-xl border border-cyan-500/30 bg-slate-900/90 p-4">
-                    <p className="text-xs font-semibold text-cyan-400">Term: Compounding</p>
-                    <p className="mt-1.5 text-sm text-slate-200">
-                      Earning returns not only on your original money, but also on the returns you already earned—accelerating growth over time.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeExperience === 'calculators' && (
-              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
-                <div className="lg:col-span-5 space-y-4">
-                  <h3 className="font-display text-2xl font-black text-white">
-                    See the math behind saving, loans, and inflation.
-                  </h3>
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                    Move the sliders to see how a small monthly SIP grows at 12% estimated annual return—then try all 9 calculators anytime.
-                  </p>
-                  <Link
-                    to="/tools"
-                    className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-300 transition-colors"
-                  >
-                    <span>Open all 9 calculators</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-                <div className="lg:col-span-7 rounded-2xl border border-slate-800 bg-[#0A1124] p-5 space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <label className="block">
-                      <div className="flex justify-between text-xs font-semibold text-slate-300">
-                        <span>Monthly SIP</span>
-                        <span className="text-cyan-400 tabular-nums">
-                          ₹{miniSipAmount.toLocaleString('en-IN')}
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min={500}
-                        max={20000}
-                        step={500}
-                        value={miniSipAmount}
-                        onChange={(e) => setMiniSipAmount(Number(e.target.value))}
-                        className="mt-2 w-full accent-cyan-400 cursor-pointer"
-                      />
-                    </label>
-                    <label className="block">
-                      <div className="flex justify-between text-xs font-semibold text-slate-300">
-                        <span>Time horizon</span>
-                        <span className="text-cyan-400 tabular-nums">{miniSipYears} years</span>
-                      </div>
-                      <input
-                        type="range"
-                        min={1}
-                        max={25}
-                        step={1}
-                        value={miniSipYears}
-                        onChange={(e) => setMiniSipYears(Number(e.target.value))}
-                        className="mt-2 w-full accent-cyan-400 cursor-pointer"
-                      />
-                    </label>
-                  </div>
-                  <div className="grid grid-cols-3 gap-3 border-t border-slate-800 pt-4 text-center">
-                    <div>
-                      <p className="text-[11px] text-slate-400">Invested</p>
-                      <p className="mt-1 font-display text-base sm:text-lg font-bold text-white tabular-nums">
-                        ₹{miniSipResult.invested.toLocaleString('en-IN')}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[11px] text-slate-400">Est. Gains (12%)</p>
-                      <p className="mt-1 font-display text-base sm:text-lg font-bold text-emerald-400 tabular-nums">
-                        ₹{miniSipResult.gains.toLocaleString('en-IN')}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[11px] text-slate-400">Total Value</p>
-                      <p className="mt-1 font-display text-base sm:text-lg font-bold text-cyan-400 tabular-nums">
-                        ₹{miniSipResult.estimatedValue.toLocaleString('en-IN')}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeExperience === 'progress' && (
-              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
-                <div className="lg:col-span-6 space-y-4">
-                  <h3 className="font-display text-2xl font-black text-white">
-                    Watch your financial skills level up over time.
-                  </h3>
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                    Every completed lesson, quiz, and daily challenge earns Coins and milestones—keeping consistency effortless without turning learning into clutter.
-                  </p>
-                  <Link
-                    to={user ? '/student?tab=profile' : '/register'}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-400 hover:text-cyan-300"
-                  >
-                    <span>{user ? 'View your progress' : 'Create your free profile'}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-                <div className="lg:col-span-6 rounded-2xl border border-slate-800 bg-[#0A1124] p-5 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-xs text-slate-400">Learner Rank</p>
-                      <p className="font-display text-lg font-bold text-white">
-                        Level 4 · Smart Saver
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xs text-slate-400">Coins Earned</p>
-                      <p className="font-display text-lg font-bold text-amber-400 tabular-nums">
-                        420 Coins
-                      </p>
-                    </div>
-                  </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
-                    <div className="h-full w-3/4 rounded-full bg-gradient-to-r from-cyan-400 to-amber-400" />
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 text-center text-[11px] font-semibold text-slate-300">
-                    <div className="rounded-lg border border-slate-800 bg-slate-900 py-2">
-                      First Lesson
-                    </div>
-                    <div className="rounded-lg border border-slate-800 bg-slate-900 py-2">
-                      Quiz Whiz
-                    </div>
-                    <div className="rounded-lg border border-slate-800 bg-slate-900 py-2">
-                      5-Day Streak
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </RevealSection>
-      </section>
-
-      {/* ================================================================ */}
-      {/* SECTION F — FINAL CALL TO ACTION                                 */}
-      {/* ================================================================ */}
-      <section className="bg-white">
-        <RevealSection className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24 text-center">
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 text-balance">
-            Ready to understand the world of money?
+      {/* Section 8: Why Learn with CoinEdu */}
+      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+        <div className="max-w-3xl">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900">
+            Practical Financial Clarity Without Hype
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-slate-600 max-w-xl mx-auto">
-            Start learning with interactive lessons, real-world challenges, and financial tools—free and at your own pace.
+          <p className="mt-3 text-sm text-slate-600 leading-relaxed">
+            {brandName} is built around factual financial literacy—helping learners understand budgeting, compounding, accounting statements, taxation, and market risks without sales pitches or misleading claims.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              to={user ? '/student' : '/register'}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0A1124] px-7 py-3.5 text-sm font-bold text-white hover:bg-slate-800 transition-all active:scale-[0.98]"
-            >
-              <span>{user ? 'Open Student Portal' : 'Get Started'}</span>
-              <ArrowRight className="h-4 w-4 text-cyan-400" />
-            </Link>
-            <Link
-              to="/explore"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
-            >
-              <span>Explore Topics</span>
-            </Link>
+          <div className="mt-6 space-y-4">
+            <div className="rounded-lg border border-slate-200 bg-white p-4">
+              <h3 className="text-sm font-bold text-slate-900">01. Open Public Exploration</h3>
+              <p className="mt-1 text-xs text-slate-600">
+                Access financial calculators, the financial glossary, educational guides, and course outlines without forced registration walls.
+              </p>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-white p-4">
+              <h3 className="text-sm font-bold text-slate-900">02. Free Student Portal</h3>
+              <p className="mt-1 text-xs text-slate-600">
+                Register a free student account to enrol in courses, track lesson completion, attempt graded quizzes, and practice with interactive flashcards.
+              </p>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-white p-4">
+              <h3 className="text-sm font-bold text-slate-900">03. Mathematically Verified Tools</h3>
+              <p className="mt-1 text-xs text-slate-600">
+                Every calculator discloses its exact formula and underlying assumptions so you learn the mathematics behind financial decisions.
+              </p>
+            </div>
           </div>
-        </RevealSection>
+        </div>
       </section>
     </div>
   );
@@ -729,31 +329,15 @@ export const CoursesPage: React.FC = () => {
     <div className="min-h-screen bg-slate-50 pb-20">
       <section className="bg-[#0A1124] text-white py-12 border-b border-slate-800">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h1 className="font-display text-3xl font-black tracking-tight sm:text-4xl">
+          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
             Structured Financial Education Courses
           </h1>
           <p className="mt-3 max-w-2xl text-sm sm:text-base text-slate-300">
             Browse courses across Personal Finance, Investing Fundamentals, Business & Economics, Financial Markets, and Financial Literacy. All courses are free for registered students.
           </p>
 
-          {/* Category Scroller & Search Control */}
-          <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <SectionScroller
-              items={[
-                { id: 'ALL', label: 'All Categories' },
-                ...categories.map((cat) => ({ id: cat.id, label: cat.name })),
-              ]}
-              activeId={selectedCategory}
-              onChange={(nextCat) => {
-                if (nextCat === 'ALL') {
-                  setSearchParams({});
-                } else {
-                  setSearchParams({ category: nextCat });
-                }
-              }}
-              prevAriaLabel="Previous course category"
-              nextAriaLabel="Next course category"
-            />
+          {/* Search Control */}
+          <div className="mt-8 flex flex-wrap items-center gap-4">
             <div className="relative w-full md:w-80">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <input
@@ -762,9 +346,18 @@ export const CoursesPage: React.FC = () => {
                 placeholder="Search courses..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 pl-9 pr-3 py-2.5 text-xs text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-hidden"
+                className="w-full rounded-lg border border-slate-700 bg-slate-900 pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-hidden"
               />
             </div>
+            {selectedCategory !== 'ALL' && (
+              <button
+                type="button"
+                onClick={() => setSearchParams({})}
+                className="text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-colors"
+              >
+                Show all courses
+              </button>
+            )}
           </div>
         </div>
       </section>
@@ -910,7 +503,7 @@ export const CourseDetailPage: React.FC = () => {
           <Link to="/courses" className="text-xs font-semibold text-cyan-400 hover:underline">
             ← Back to All Courses
           </Link>
-          <h1 className="mt-4 font-display text-3xl font-black tracking-tight sm:text-4xl">{course.title}</h1>
+          <h1 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">{course.title}</h1>
           <p className="mt-4 text-base text-slate-300 leading-relaxed max-w-3xl">
             {course.description}
           </p>
@@ -1026,7 +619,7 @@ export const ResourcesPage: React.FC = () => {
     <div className="min-h-screen bg-slate-50 pb-20">
       <section className="bg-[#0A1124] text-white py-12 border-b border-slate-800">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h1 className="font-display text-3xl font-black tracking-tight sm:text-4xl">
+          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
             Financial Articles, Glossary & Live Learning Events
           </h1>
           <p className="mt-3 max-w-2xl text-sm sm:text-base text-slate-300">
@@ -1225,135 +818,51 @@ export const ResourcesPage: React.FC = () => {
 // ============================================================================
 
 export const AboutPage: React.FC = () => {
-  const { overview, user } = useAuth();
+  const { overview } = useAuth();
   const brandName = overview?.branding.brandName || 'CoinEdu';
+  const domain = overview?.branding.domain || 'coinedu.in';
 
   return (
     <div className="min-h-screen bg-slate-50 pb-20">
-      {/* Compact Warm Hero */}
-      <section className="border-b border-slate-800 bg-[#0A1124] py-14 sm:py-16 text-white">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white text-balance">
-              Money shouldn’t feel like a secret club.
-            </h1>
-            <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">
-              {brandName} is an interactive financial learning platform built to help teenagers, young adults, and everyday beginners understand how money actually works in real life.
-            </p>
-          </div>
+      <section className="bg-[#0A1124] text-white py-14 border-b border-slate-800">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+            About {brandName} — Financial Education and Learning Platform
+          </h1>
+          <p className="mt-4 text-base text-slate-300 leading-relaxed">
+            {brandName} is built to help learners master personal finance, investing fundamentals, business accounting, economics, and financial literacy through structured courses, assessments, and interactive tools.
+          </p>
         </div>
       </section>
 
-      <div className="mx-auto max-w-5xl px-4 pt-12 sm:px-6 lg:px-8 space-y-8">
-        {/* Why CoinEdu Exists */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-7 sm:p-9">
-          <h2 className="font-display text-2xl font-black tracking-tight text-slate-900">
-            Real-world money skills, explained clearly.
-          </h2>
-          <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
-            Most people leave school knowing equations they rarely touch, yet nobody explains how bank interest, inflation, GST, EMIs, or compounding actually affect everyday life. {brandName} exists to close that gap—replacing intimidating jargon and dry textbooks with short interactive lessons, practical scenarios, and live calculators anyone can experiment with.
+      <div className="mx-auto max-w-4xl px-4 pt-10 sm:px-6 lg:px-8 space-y-8">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
+          <h2 className="text-lg font-bold text-slate-900">Primary Educational Focus</h2>
+          <p className="text-sm text-slate-700 leading-relaxed">
+            Financial literacy is a foundational life skill. {brandName} organizes financial education into clear, structured learning tracks—Personal Finance, Investing Fundamentals, Business and Economics, Financial Markets, and Financial Literacy—so learners can progress at their own pace without hidden paywalls or misleading claims.
           </p>
-        </section>
-
-        {/* Who It Is For & What It Teaches */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <section className="rounded-3xl border border-slate-200 bg-white p-7">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0A1124] text-cyan-400">
-              <GraduationCap className="h-5 w-5" />
-            </div>
-            <h2 className="mt-4 font-display text-xl font-bold text-slate-900">
-              Who {brandName} is designed for
-            </h2>
-            <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
-              Primarily teenagers and young adults aged <strong>15–21</strong>—high schoolers, college students, and first-time earners—as well as any beginner who wants a calm, honest, jargon-free starting point.
-            </p>
-            <p className="mt-3 text-xs text-slate-500">
-              You can explore calculators, guides, and course previews with zero sign-up, or create a free student account to save progress and earn Coins.
-            </p>
-          </section>
-
-          <section className="rounded-3xl border border-slate-200 bg-white p-7">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0A1124] text-cyan-400">
-              <Compass className="h-5 w-5" />
-            </div>
-            <h2 className="mt-4 font-display text-xl font-bold text-slate-900">
-              What you can learn here
-            </h2>
-            <ul className="mt-3 space-y-2 text-sm text-slate-600">
-              {PUBLIC_TOPICS.map((topic) => (
-                <li key={topic.id} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-cyan-600 mt-0.5" />
-                  <span>
-                    <strong className="text-slate-900">{topic.title}:</strong> {topic.shortDescription}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
         </div>
 
-        {/* Educational Integrity & Youth Safety */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-7 sm:p-9">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <HeartHandshake className="h-5 w-5" />
-            </div>
-            <div className="space-y-3">
-              <h2 className="font-display text-xl font-bold text-slate-900">
-                Built for trust, safety, and honest education
-              </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                {brandName} is strictly an educational platform—never a broker, trading app, or financial advisor. We never sell student personal data, we run zero third-party ad trackers, and we encourage parents and learners under 18 to review our safety standards together.
-              </p>
-              <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-semibold">
-                <Link
-                  to="/privacy-policy#youth-safety"
-                  className="text-cyan-700 hover:text-cyan-800 underline underline-offset-4"
-                >
-                  Privacy & Safety for Young Learners
-                </Link>
-                <Link
-                  to="/terms-of-service#financial-disclaimer"
-                  className="text-slate-700 hover:text-slate-900 underline underline-offset-4"
-                >
-                  Educational Disclaimer
-                </Link>
-                <a
-                  href="mailto:support@coinedu.in"
-                  className="text-slate-700 hover:text-slate-900 underline underline-offset-4"
-                >
-                  Contact support@coinedu.in
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
+        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
+          <h2 className="text-lg font-bold text-slate-900">Three Unified Portals</h2>
+          <ul className="space-y-2 text-sm text-slate-700">
+            <li>
+              <strong>1. Public Portal:</strong> Open access to course descriptions, financial articles, glossary terms, and all 10 mathematical financial calculators without requiring registration.
+            </li>
+            <li>
+              <strong>2. Student Portal:</strong> Free student account registration providing course enrolment, chapter and lesson progress tracking, graded quizzes with explanations, interactive flashcards, and saved favourites.
+            </li>
+            <li>
+              <strong>3. Administrator Portal:</strong> Server-authorized administration for managing categories, courses, chapters, learning content, quizzes, flashcards, student access, and activity logs.
+            </li>
+          </ul>
+        </div>
 
-        {/* Next Step CTA */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-800 bg-[#0A1124] p-7 text-white">
-          <div>
-            <h2 className="font-display text-xl font-bold text-white">
-              Ready to see what’s inside?
-            </h2>
-            <p className="mt-1 text-sm text-slate-300">
-              Explore our 6 core topics or jump straight into a free student account.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              to="/explore"
-              className="rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800"
-            >
-              Explore Topics
-            </Link>
-            <Link
-              to={user ? '/student' : '/register'}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-400 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-300"
-            >
-              <span>{user ? 'Open Student Portal' : 'Get Started Free'}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
+          <h2 className="text-lg font-bold text-slate-900">Platform Architecture & Future Roadmap</h2>
+          <p className="text-sm text-slate-700 leading-relaxed">
+            In its initial release, {brandName} focuses exclusively on core financial education, economics, business literacy, and mathematical calculators. The platform architecture is designed modularly so future educational expansions can be introduced cleanly in later phases.
+          </p>
         </div>
       </div>
     </div>
@@ -1554,7 +1063,7 @@ export const LoginPage: React.FC = () => {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-[#0A1124] py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-all active:scale-[0.99]"
+            className="w-full rounded-lg bg-[#0B2F61] py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-all active:scale-[0.99]"
           >
             {submitting ? 'Signing In...' : 'Login'}
           </button>
@@ -1941,7 +1450,7 @@ export const ForgotPasswordPage: React.FC = () => {
           </div>
           <Link
             to="/login"
-            className="block w-full rounded-lg bg-[#0A1124] py-2.5 text-center text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
+            className="block w-full rounded-lg bg-[#0B2F61] py-2.5 text-center text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
           >
             Return to Sign In
           </Link>
@@ -1966,7 +1475,7 @@ export const ForgotPasswordPage: React.FC = () => {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-[#0A1124] py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-all active:scale-[0.99]"
+            className="w-full rounded-lg bg-[#0B2F61] py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-all active:scale-[0.99]"
           >
             {submitting ? 'Submitting Request...' : 'Request Password Reset Link'}
           </button>
@@ -2079,7 +1588,7 @@ export const ResetPasswordPage: React.FC = () => {
           </div>
           <Link
             to="/login"
-            className="block w-full rounded-lg bg-[#0A1124] py-2.5 text-center text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
+            className="block w-full rounded-lg bg-[#0B2F61] py-2.5 text-center text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
           >
             Sign In with New Password
           </Link>
@@ -2094,7 +1603,7 @@ export const ResetPasswordPage: React.FC = () => {
           </div>
           <Link
             to="/forgot-password"
-            className="block w-full rounded-lg bg-[#0A1124] py-2.5 text-center text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
+            className="block w-full rounded-lg bg-[#0B2F61] py-2.5 text-center text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
           >
             Request a New Reset Link
           </Link>
@@ -2251,7 +1760,7 @@ export const AdminBootstrapPage: React.FC = () => {
             </p>
             <Link
               to="/login"
-              className="inline-block rounded-lg bg-[#0A1124] px-4 py-2 text-xs font-semibold text-white"
+              className="inline-block rounded-lg bg-[#0B2F61] px-4 py-2 text-xs font-semibold text-white"
             >
               Proceed to Login
             </Link>
@@ -2334,7 +1843,7 @@ export const AdminBootstrapPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-lg bg-[#0A1124] py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
+              className="w-full rounded-lg bg-[#0B2F61] py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
             >
               {submitting ? 'Provisioning Administrator...' : 'Claim Initial Administrator Account'}
             </button>

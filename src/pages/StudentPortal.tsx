@@ -38,7 +38,6 @@ import {
   StudentExploreHub,
   type ExploreCategory,
 } from '../components/StudentExploreHub';
-import { SectionScroller } from '../components/SectionScroller';
 import { LoadingSkeleton } from '../components/MotionPrimitives';
 import { validateUsername } from '../utils/usernameValidation';
 import { playSoundEffect } from '../utils/soundEffects';
@@ -454,7 +453,7 @@ export const StudentDashboardPage: React.FC = () => {
             <p className="text-xs font-semibold text-cyan-400">
               Level {levelInfo.level} · {levelInfo.title}
             </p>
-            <h1 className="mt-0.5 font-display text-2xl font-black tracking-tight sm:text-3xl truncate">
+            <h1 className="mt-0.5 font-display text-2xl font-bold tracking-tight sm:text-3xl truncate">
               Hey, {firstName}
             </h1>
           </div>
@@ -1014,7 +1013,7 @@ export const StudentDashboardPage: React.FC = () => {
                 {/* Profile Summary Strip */}
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                   <div className="flex items-center gap-4 min-w-0">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#0A1124] font-display text-xl font-black text-cyan-400">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#0A1124] font-display text-xl font-bold text-cyan-400">
                       {firstName.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -1045,20 +1044,29 @@ export const StudentDashboardPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Profile Section Scroller */}
-                <div className="flex justify-center sm:justify-start">
-                  <SectionScroller
-                    items={[
-                      { id: 'badges' as ProfileSection, label: `Achievements (${unlockedAchievements.length}/${achievements.length})` },
-                      { id: 'scores' as ProfileSection, label: `Quiz History (${quizAttempts.length})` },
-                      { id: 'saved' as ProfileSection, label: `Saved (${savedCourseIds.length + savedResourceIds.length})` },
-                      { id: 'account' as ProfileSection, label: 'Sound, Reading & Account' },
-                    ]}
-                    activeId={profileSection}
-                    onChange={setProfileSection}
-                    prevAriaLabel="Previous profile section"
-                    nextAriaLabel="Next profile section"
-                  />
+                {/* Profile Sub-Tabs */}
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      { id: 'badges', label: `Achievements (${unlockedAchievements.length}/${achievements.length})` },
+                      { id: 'scores', label: `Quiz History (${quizAttempts.length})` },
+                      { id: 'saved', label: `Saved (${savedCourseIds.length + savedResourceIds.length})` },
+                      { id: 'account', label: 'Sound, Reading & Account' },
+                    ] as { id: ProfileSection; label: string }[]
+                  ).map((sub) => (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => setProfileSection(sub.id)}
+                      className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                        profileSection === sub.id
+                          ? 'bg-[#0A1124] text-white'
+                          : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
                 </div>
 
                 {profileSection === 'badges' && (
@@ -1066,25 +1074,25 @@ export const StudentDashboardPage: React.FC = () => {
                     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                       <div className="rounded-xl border border-slate-200 bg-white p-4">
                         <p className="text-xs text-slate-500">Total Coins</p>
-                        <p className="mt-1 font-display text-2xl font-black tabular-nums text-amber-600">
+                        <p className="mt-1 font-display text-2xl font-bold tabular-nums text-amber-600">
                           {totalCoins}
                         </p>
                       </div>
                       <div className="rounded-xl border border-slate-200 bg-white p-4">
                         <p className="text-xs text-slate-500">Lessons Done</p>
-                        <p className="mt-1 font-display text-2xl font-black tabular-nums text-slate-900">
+                        <p className="mt-1 font-display text-2xl font-bold tabular-nums text-slate-900">
                           {completedLessonsCount}
                         </p>
                       </div>
                       <div className="rounded-xl border border-slate-200 bg-white p-4">
                         <p className="text-xs text-slate-500">Courses Completed</p>
-                        <p className="mt-1 font-display text-2xl font-black tabular-nums text-cyan-700">
+                        <p className="mt-1 font-display text-2xl font-bold tabular-nums text-cyan-700">
                           {completedCoursesCount}
                         </p>
                       </div>
                       <div className="rounded-xl border border-slate-200 bg-white p-4">
                         <p className="text-xs text-slate-500">Best Quiz Score</p>
-                        <p className="mt-1 font-display text-2xl font-black tabular-nums text-emerald-700">
+                        <p className="mt-1 font-display text-2xl font-bold tabular-nums text-emerald-700">
                           {quizAttempts.length > 0 ? `${bestQuizScore}%` : '—'}
                         </p>
                       </div>
@@ -1648,7 +1656,7 @@ export const CoursePlayerPage: React.FC = () => {
               <ChevronLeft className="h-3.5 w-3.5" />
               <span>Back to Learn</span>
             </Link>
-            <h1 className="mt-1 font-display text-xl sm:text-2xl font-black tracking-tight">
+            <h1 className="mt-1 font-display text-xl sm:text-2xl font-bold tracking-tight">
               {course.title}
             </h1>
             <p className="text-xs text-slate-300">
@@ -1673,28 +1681,42 @@ export const CoursePlayerPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Course Step Scroller Bar */}
+      {/* Step Switcher Bar */}
       <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl justify-center sm:justify-start px-4 py-3 sm:px-6 lg:px-8">
-          <SectionScroller
-            items={[
-              { id: 'chapters' as const, label: `Chapters (${chapters.length})` },
-              { id: 'lesson' as const, label: 'Current Lesson' },
-              { id: 'quiz' as const, label: `Quizzes (${quizzes.length})` },
-              { id: 'flashcards' as const, label: `Flashcards (${flashcards.length})` },
-            ]}
-            activeId={viewMode}
-            onChange={(nextMode) => {
-              setViewMode(nextMode);
-              if (nextMode === 'quiz' || nextMode === 'flashcards') {
-                setSearchParams({ mode: nextMode });
-              } else {
-                setSearchParams({});
-              }
-            }}
-            prevAriaLabel="Previous course view"
-            nextAriaLabel="Next course view"
-          />
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3 sm:px-6 lg:px-8">
+          {(
+            [
+              { id: 'chapters', label: `Chapters (${chapters.length})`, icon: BookOpen },
+              { id: 'lesson', label: 'Current Lesson', icon: FileText },
+              { id: 'quiz', label: `Quizzes (${quizzes.length})`, icon: Award },
+              { id: 'flashcards', label: `Flashcards (${flashcards.length})`, icon: Layers },
+            ] as const
+          ).map((tab) => {
+            const Icon = tab.icon;
+            const active = viewMode === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setViewMode(tab.id);
+                  if (tab.id === 'quiz' || tab.id === 'flashcards') {
+                    setSearchParams({ mode: tab.id });
+                  } else {
+                    setSearchParams({});
+                  }
+                }}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  active
+                    ? 'bg-[#0A1124] text-white'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <Icon className={`h-3.5 w-3.5 ${active ? 'text-cyan-400' : 'text-slate-400'}`} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

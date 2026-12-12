@@ -311,7 +311,7 @@ export const CommunitySection: React.FC<CommunitySectionProps> = ({
     <div id="community-section" className={className}>
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Community
           </h2>
           <p className="mt-1 text-sm text-slate-600">

@@ -391,7 +391,7 @@ export const FinancialToolsPage: React.FC = () => {
       <section className="bg-[#0A1124] text-white border-b border-slate-800 py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <h1 className="font-display text-3xl font-black tracking-tight sm:text-4xl">
+            <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
               Interactive Financial Calculators
             </h1>
             <p className="mt-3 text-base text-slate-300 leading-relaxed">

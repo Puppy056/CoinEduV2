@@ -202,6 +202,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
     <div className="space-y-6">
       <div className="flex justify-center sm:justify-start">
         <SectionScroller
+          variant="light"
           items={[
             { id: 'events' as const, label: `Live Learning Events (${events.length})` },
             { id: 'resources' as const, label: `Educational Resources (${resources.length})` },
@@ -217,7 +218,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
       {/* LIVE LEARNING EVENTS */}
       {subSection === 'events' && (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-6 self-start">
+          <div className="lg:col-span-5 rounded-xl border border-[#E6E3DC] bg-white p-6 self-start">
             <h2 className="text-base font-bold text-slate-900">
               {editingEventId ? 'Edit Live Learning Event' : 'Schedule Live Learning Event'}
             </h2>
@@ -236,7 +237,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                   value={evtTitle}
                   onChange={(e) => setEvtTitle(e.target.value)}
                   placeholder="Enter live session title"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-[#DDD9D0] px-3 py-2 text-xs"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -248,7 +249,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                     id="evt-type"
                     value={evtType}
                     onChange={(e) => setEvtType(e.target.value as any)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                    className="mt-1 w-full rounded-lg border border-[#DDD9D0] px-3 py-2 text-xs"
                   >
                     <option value="LIVE_CLASS">Live Class</option>
                     <option value="WORKSHOP">Workshop</option>
@@ -265,7 +266,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                     min={15}
                     value={evtDuration}
                     onChange={(e) => setEvtDuration(Number(e.target.value))}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono"
+                    className="mt-1 w-full rounded-lg border border-[#DDD9D0] px-3 py-2 text-xs font-mono"
                   />
                 </div>
               </div>
@@ -280,7 +281,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                   value={evtDate}
                   onChange={(e) => setEvtDate(e.target.value)}
                   placeholder="e.g., Saturday, 7:00 PM IST"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-[#DDD9D0] px-3 py-2 text-xs"
                 />
               </div>
               <div>
@@ -293,7 +294,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                   value={evtDesc}
                   onChange={(e) => setEvtDesc(e.target.value)}
                   placeholder="Topics covered in this session..."
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-[#DDD9D0] px-3 py-2 text-xs"
                 />
               </div>
               <div>
@@ -306,7 +307,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                   value={evtJoinUrl}
                   onChange={(e) => setEvtJoinUrl(e.target.value)}
                   placeholder="https://..."
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-[#DDD9D0] px-3 py-2 text-xs"
                 />
               </div>
               <label className="flex items-center gap-2 text-xs text-slate-700">
@@ -321,7 +322,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
               <div className="flex items-center gap-2 pt-1">
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#0A1124] px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                  className="rounded-lg bg-[#15131B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#262330]"
                 >
                   {editingEventId ? 'Save Event Changes' : 'Schedule Event'}
                 </button>
@@ -329,7 +330,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                   <button
                     type="button"
                     onClick={resetEventForm}
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700"
+                    className="rounded-lg border border-[#DDD9D0] px-3 py-2 text-xs font-semibold text-slate-700"
                   >
                     Cancel
                   </button>
@@ -343,18 +344,18 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
               Configured Live Learning Events ({events.length})
             </h2>
             {events.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
+              <div className="rounded-xl border border-[#E6E3DC] bg-white p-8 text-center text-xs text-slate-500">
                 No live learning events are currently scheduled. Use the form on the left when you have a real upcoming session to publish.
               </div>
             ) : (
               events.map((ev) => (
                 <div
                   key={ev.id}
-                  className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="rounded-xl border border-[#E6E3DC] bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 text-xs text-slate-500">
-                      <span className="font-mono font-semibold text-cyan-700">{ev.eventType}</span>
+                      <span className="font-mono font-semibold text-[#6D28D9]">{ev.eventType}</span>
                       <span aria-hidden="true">·</span>
                       <span>{ev.isActive ? 'Active' : 'Hidden'}</span>
                       <span aria-hidden="true">·</span>
@@ -377,7 +378,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                         setEvtJoinUrl(ev.joinUrl || '');
                         setEvtActive(ev.isActive);
                       }}
-                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="rounded-lg border border-[#DDD9D0] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       Edit
                     </button>
@@ -399,7 +400,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
       {/* EDUCATIONAL RESOURCES */}
       {subSection === 'resources' && (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-6 self-start">
+          <div className="lg:col-span-5 rounded-xl border border-[#E6E3DC] bg-white p-6 self-start">
             <h2 className="text-base font-bold text-slate-900">
               {editingResId ? 'Edit Educational Resource' : 'Create Educational Resource'}
             </h2>
@@ -414,7 +415,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                   required
                   value={resTitle}
                   onChange={(e) => setResTitle(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-[#DDD9D0] px-3 py-2 text-xs"
                 />
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -426,7 +427,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                     id="res-cat"
                     value={resCategoryId}
                     onChange={(e) => setResCategoryId(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-xs"
+                    className="mt-1 w-full rounded-lg border border-[#DDD9D0] px-2 py-2 text-xs"
                   >
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
@@ -443,7 +444,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                     id="res-type"
                     value={resType}
                     onChange={(e) => setResType(e.target.value as any)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-xs"
+                    className="mt-1 w-full rounded-lg border border-[#DDD9D0] px-2 py-2 text-xs"
                   >
                     <option value="ARTICLE">Article</option>
                     <option value="GUIDE">Guide</option>
@@ -460,7 +461,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                     min={1}
                     value={resReadMinutes}
                     onChange={(e) => setResReadMinutes(Number(e.target.value))}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-xs font-mono"
+                    className="mt-1 w-full rounded-lg border border-[#DDD9D0] px-2 py-2 text-xs font-mono"
                   />
                 </div>
               </div>
@@ -474,7 +475,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                   required
                   value={resSummary}
                   onChange={(e) => setResSummary(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-[#DDD9D0] px-3 py-2 text-xs"
                 />
               </div>
               <div>
@@ -487,7 +488,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                   required
                   value={resBody}
                   onChange={(e) => setResBody(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-[#DDD9D0] px-3 py-2 text-xs"
                 />
               </div>
               <label className="flex items-center gap-2 text-xs text-slate-700">
@@ -501,7 +502,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
               <div className="flex items-center gap-2 pt-1">
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#0A1124] px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                  className="rounded-lg bg-[#15131B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#262330]"
                 >
                   {editingResId ? 'Save Resource Changes' : 'Create Resource'}
                 </button>
@@ -509,7 +510,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                   <button
                     type="button"
                     onClick={resetResourceForm}
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700"
+                    className="rounded-lg border border-[#DDD9D0] px-3 py-2 text-xs font-semibold text-slate-700"
                   >
                     Cancel
                   </button>
@@ -525,11 +526,11 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
             {resources.map((r) => (
               <div
                 key={r.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                className="rounded-xl border border-[#E6E3DC] bg-white p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 text-xs text-slate-500">
-                    <span className="font-mono font-semibold text-cyan-700">{r.type}</span>
+                    <span className="font-mono font-semibold text-[#6D28D9]">{r.type}</span>
                     <span aria-hidden="true">·</span>
                     <span>{r.readingTimeMinutes} min read</span>
                     <span aria-hidden="true">·</span>
@@ -551,7 +552,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                       setResReadMinutes(r.readingTimeMinutes);
                       setResPublished(r.isPublished);
                     }}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="rounded-lg border border-[#DDD9D0] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
                     Edit
                   </button>
@@ -572,7 +573,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
       {/* FINANCIAL GLOSSARY */}
       {subSection === 'glossary' && (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-6 self-start">
+          <div className="lg:col-span-5 rounded-xl border border-[#E6E3DC] bg-white p-6 self-start">
             <h2 className="text-base font-bold text-slate-900">
               {editingGlosId ? 'Edit Glossary Term' : 'Add Financial Glossary Term'}
             </h2>
@@ -587,7 +588,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                   required
                   value={glosTerm}
                   onChange={(e) => setGlosTerm(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-[#DDD9D0] px-3 py-2 text-xs"
                 />
               </div>
               <div>
@@ -600,7 +601,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                   required
                   value={glosCategory}
                   onChange={(e) => setGlosCategory(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-[#DDD9D0] px-3 py-2 text-xs"
                 />
               </div>
               <div>
@@ -613,7 +614,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                   required
                   value={glosDefinition}
                   onChange={(e) => setGlosDefinition(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-[#DDD9D0] px-3 py-2 text-xs"
                 />
               </div>
               <div>
@@ -625,13 +626,13 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                   rows={2}
                   value={glosExample}
                   onChange={(e) => setGlosExample(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-[#DDD9D0] px-3 py-2 text-xs"
                 />
               </div>
               <div className="flex items-center gap-2 pt-1">
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#0A1124] px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                  className="rounded-lg bg-[#15131B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#262330]"
                 >
                   {editingGlosId ? 'Save Term Changes' : 'Add Glossary Term'}
                 </button>
@@ -639,7 +640,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                   <button
                     type="button"
                     onClick={resetGlossaryForm}
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700"
+                    className="rounded-lg border border-[#DDD9D0] px-3 py-2 text-xs font-semibold text-slate-700"
                   >
                     Cancel
                   </button>
@@ -655,12 +656,12 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
             {glossary.map((g) => (
               <div
                 key={g.id}
-                className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                className="rounded-xl border border-[#E6E3DC] bg-white p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <h3 className="text-sm font-bold text-slate-900">{g.term}</h3>
-                    <span className="text-[11px] font-semibold text-cyan-700">{g.category}</span>
+                    <span className="text-[11px] font-semibold text-[#6D28D9]">{g.category}</span>
                   </div>
                   <p className="text-xs text-slate-700">{g.definition}</p>
                   {g.example && (
@@ -679,7 +680,7 @@ export const AdminResourcesEventsTab: React.FC<AdminResourcesEventsTabProps> = (
                       setGlosDefinition(g.definition);
                       setGlosExample(g.example || '');
                     }}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="rounded-lg border border-[#DDD9D0] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
                     Edit
                   </button>

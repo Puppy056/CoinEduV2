@@ -246,8 +246,9 @@ export const AdminAssessmentsWorkspace: React.FC<AdminAssessmentsWorkspaceProps>
   return (
     <div className="space-y-6">
       {/* Top Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E6E3DC] bg-white px-5 py-4">
         <SectionScroller
+          variant="light"
           items={[
             { id: 'quizzes' as const, label: 'Quizzes & Questions' },
             { id: 'flashcards' as const, label: 'Flashcards' },
@@ -265,7 +266,7 @@ export const AdminAssessmentsWorkspace: React.FC<AdminAssessmentsWorkspaceProps>
               aria-label="Filter by course"
               value={courseFilter}
               onChange={(e) => setCourseFilter(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+              className="rounded-lg border border-[#DDD9D0] bg-white px-3 py-2 text-xs font-medium text-[#15131B]"
             >
               <option value="ALL">All Courses</option>
               {courses.map((c) => (
@@ -279,9 +280,9 @@ export const AdminAssessmentsWorkspace: React.FC<AdminAssessmentsWorkspaceProps>
             <button
               type="button"
               onClick={openNewQuiz}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A1124] px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#15131B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#262330] whitespace-nowrap shrink-0"
             >
-              <Plus className="h-3.5 w-3.5 text-cyan-400" />
+              <Plus className="h-3.5 w-3.5 text-[#C4B5FD]" />
               <span>New Quiz</span>
             </button>
           )}
@@ -289,9 +290,9 @@ export const AdminAssessmentsWorkspace: React.FC<AdminAssessmentsWorkspaceProps>
             <button
               type="button"
               onClick={openNewFlashcard}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A1124] px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#15131B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#262330] whitespace-nowrap shrink-0"
             >
-              <Plus className="h-3.5 w-3.5 text-cyan-400" />
+              <Plus className="h-3.5 w-3.5 text-[#C4B5FD]" />
               <span>Add Flashcard</span>
             </button>
           )}
@@ -302,30 +303,30 @@ export const AdminAssessmentsWorkspace: React.FC<AdminAssessmentsWorkspaceProps>
       {subTab === 'quizzes' && (
         <div className="space-y-4">
           {visibleQuizzes.length === 0 ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-xs text-slate-500">
+            <div className="rounded-xl border border-[#E6E3DC] bg-white p-10 text-center text-xs text-[#6E6A7C]">
               No quizzes found for this filter. Click &ldquo;New Quiz&rdquo; to create one.
             </div>
           ) : (
             visibleQuizzes.map((qz) => (
               <div
                 key={qz.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 space-y-4"
+                className="rounded-xl border border-[#E6E3DC] bg-white p-5 space-y-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-semibold text-cyan-700">
+                    <p className="text-[11px] font-semibold text-[#6D28D9]">
                       {qz.courseTitle} · Pass {qz.passingPercentage}% · {qz.questions.length} questions
                     </p>
-                    <h3 className="mt-0.5 text-base font-bold text-slate-900">{qz.title}</h3>
+                    <h3 className="mt-0.5 text-base font-semibold text-[#15131B]">{qz.title}</h3>
                     {qz.description && (
-                      <p className="mt-0.5 text-xs text-slate-500">{qz.description}</p>
+                      <p className="mt-0.5 text-xs text-[#6E6A7C]">{qz.description}</p>
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => openNewQuestion(qz.id)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-cyan-400"
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#6D28D9] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#5B21B6]"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Add Question</span>
@@ -333,7 +334,7 @@ export const AdminAssessmentsWorkspace: React.FC<AdminAssessmentsWorkspaceProps>
                     <button
                       type="button"
                       onClick={() => openEditQuiz(qz)}
-                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="rounded-lg border border-[#DDD9D0] px-3 py-1.5 text-xs font-semibold text-[#474454] hover:bg-[#FAF9F6]"
                     >
                       Edit Quiz
                     </button>
@@ -348,23 +349,23 @@ export const AdminAssessmentsWorkspace: React.FC<AdminAssessmentsWorkspaceProps>
                 </div>
 
                 {qz.questions.length === 0 ? (
-                  <p className="text-xs italic text-slate-500">
+                  <p className="text-xs italic text-[#6E6A7C]">
                     No questions added to this quiz yet.
                   </p>
                 ) : (
-                  <ul className="divide-y divide-slate-100 border-t border-slate-100">
+                  <ul className="divide-y divide-[#E6E3DC] border-t border-[#E6E3DC]">
                     {qz.questions.map((question, qIdx) => (
                       <li key={question.id} className="py-3 text-xs space-y-1.5">
                         <div className="flex items-start justify-between gap-3">
-                          <p className="font-semibold text-slate-900">
+                          <p className="font-semibold text-[#15131B]">
                             Q{qIdx + 1}. {question.questionText}{' '}
-                            <span className="font-mono text-slate-400">({question.marks} pts)</span>
+                            <span className="font-mono text-[#6E6A7C]">({question.marks} pts)</span>
                           </p>
                           <div className="flex items-center gap-2.5 shrink-0">
                             <button
                               type="button"
                               onClick={() => openEditQuestion(question)}
-                              className="font-semibold text-cyan-700 hover:underline"
+                              className="font-semibold text-[#6D28D9] hover:underline"
                             >
                               Edit
                             </button>
@@ -384,7 +385,7 @@ export const AdminAssessmentsWorkspace: React.FC<AdminAssessmentsWorkspaceProps>
                               className={`rounded px-2 py-0.5 ${
                                 ans.isCorrect
                                   ? 'border border-emerald-200 bg-emerald-50 font-semibold text-emerald-800'
-                                  : 'border border-slate-200 bg-slate-50 text-slate-600'
+                                  : 'border border-[#E6E3DC] bg-[#FAF9F6] text-[#474454]'
                               }`}
                             >
                               {ans.answerText}
@@ -406,31 +407,31 @@ export const AdminAssessmentsWorkspace: React.FC<AdminAssessmentsWorkspaceProps>
       {subTab === 'flashcards' && (
         <div className="space-y-4">
           {visibleCourses.map((c) => (
-            <div key={c.id} className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+            <div key={c.id} className="rounded-xl border border-[#E6E3DC] bg-white p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-semibold text-[#15131B]">
                   {c.title} ({c.flashcards.length} cards)
                 </h3>
               </div>
               {c.flashcards.length === 0 ? (
-                <p className="text-xs text-slate-500">No flashcards in this course yet.</p>
+                <p className="text-xs text-[#6E6A7C]">No flashcards in this course yet.</p>
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-[#E6E3DC]">
                   {c.flashcards.map((fc) => (
                     <div
                       key={fc.id}
                       className="py-3 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs"
                     >
                       <div className="space-y-0.5">
-                        <p className="text-[11px] font-semibold text-cyan-700">{fc.topicTag}</p>
-                        <p className="font-semibold text-slate-900">Q: {fc.frontQuestion}</p>
-                        <p className="text-slate-600">A: {fc.backAnswer}</p>
+                        <p className="text-[11px] font-semibold text-[#6D28D9]">{fc.topicTag}</p>
+                        <p className="font-semibold text-[#15131B]">Q: {fc.frontQuestion}</p>
+                        <p className="text-[#474454]">A: {fc.backAnswer}</p>
                       </div>
                       <div className="flex items-center gap-2.5 shrink-0">
                         <button
                           type="button"
                           onClick={() => openEditFlashcard(fc)}
-                          className="font-semibold text-cyan-700 hover:underline"
+                          className="font-semibold text-[#6D28D9] hover:underline"
                         >
                           Edit
                         </button>
@@ -453,35 +454,35 @@ export const AdminAssessmentsWorkspace: React.FC<AdminAssessmentsWorkspaceProps>
 
       {/* STUDENT QUIZ RESULTS */}
       {subTab === 'results' && (
-        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <div className="rounded-xl border border-[#E6E3DC] bg-white overflow-hidden">
           {quizResultsHistory.length === 0 ? (
-            <div className="p-10 text-center text-xs text-slate-500">
+            <div className="p-10 text-center text-xs text-[#6E6A7C]">
               No student quiz attempts recorded yet.
             </div>
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                  <thead className="bg-slate-50">
+                <table className="min-w-full divide-y divide-[#E6E3DC] text-left text-xs">
+                  <thead className="bg-[#FAF9F6]">
                     <tr>
-                      <th className="px-4 py-3 font-semibold text-slate-700">Student</th>
-                      <th className="px-4 py-3 font-semibold text-slate-700">Quiz</th>
-                      <th className="px-4 py-3 font-semibold text-slate-700 text-right">Marks</th>
-                      <th className="px-4 py-3 font-semibold text-slate-700 text-right">Score</th>
+                      <th className="px-4 py-3 font-semibold text-[#474454]">Student</th>
+                      <th className="px-4 py-3 font-semibold text-[#474454]">Quiz</th>
+                      <th className="px-4 py-3 font-semibold text-[#474454] text-right">Marks</th>
+                      <th className="px-4 py-3 font-semibold text-[#474454] text-right">Score</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#E6E3DC]">
                     {pagedResults.map((r) => (
-                      <tr key={r.id} className="hover:bg-slate-50/70">
+                      <tr key={r.id} className="hover:bg-[#FAF9F6]">
                         <td className="px-4 py-3">
-                          <span className="font-semibold text-slate-900">{r.studentName}</span>{' '}
-                          <span className="text-slate-500">({r.studentEmail})</span>
+                          <span className="font-semibold text-[#15131B]">{r.studentName}</span>{' '}
+                          <span className="text-[#6E6A7C]">({r.studentEmail})</span>
                         </td>
-                        <td className="px-4 py-3 text-slate-700">{r.quizTitle}</td>
+                        <td className="px-4 py-3 text-[#474454]">{r.quizTitle}</td>
                         <td className="px-4 py-3 text-right font-mono tabular-nums">
                           {r.earnedMarks} / {r.totalMarks}
                         </td>
-                        <td className="px-4 py-3 text-right font-mono tabular-nums font-bold text-cyan-700">
+                        <td className="px-4 py-3 text-right font-mono tabular-nums font-semibold text-[#6D28D9]">
                           {r.scorePercentage}%
                         </td>
                       </tr>
@@ -490,7 +491,7 @@ export const AdminAssessmentsWorkspace: React.FC<AdminAssessmentsWorkspaceProps>
                 </table>
               </div>
               {totalResultPages > 1 && (
-                <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-xs text-slate-600">
+                <div className="flex items-center justify-between border-t border-[#E6E3DC] px-4 py-3 text-xs text-[#474454]">
                   <span className="font-mono tabular-nums">
                     Page {resultsPage} of {totalResultPages}
                   </span>
@@ -499,7 +500,7 @@ export const AdminAssessmentsWorkspace: React.FC<AdminAssessmentsWorkspaceProps>
                       type="button"
                       disabled={resultsPage <= 1}
                       onClick={() => setResultsPage((p) => Math.max(1, p - 1))}
-                      className="rounded-lg border border-slate-300 px-3 py-1 font-semibold disabled:opacity-40"
+                      className="rounded-lg border border-[#DDD9D0] px-3 py-1 font-semibold disabled:opacity-40"
                     >
                       Previous
                     </button>
@@ -507,7 +508,7 @@ export const AdminAssessmentsWorkspace: React.FC<AdminAssessmentsWorkspaceProps>
                       type="button"
                       disabled={resultsPage >= totalResultPages}
                       onClick={() => setResultsPage((p) => Math.min(totalResultPages, p + 1))}
-                      className="rounded-lg border border-slate-300 px-3 py-1 font-semibold disabled:opacity-40"
+                      className="rounded-lg border border-[#DDD9D0] px-3 py-1 font-semibold disabled:opacity-40"
                     >
                       Next
                     </button>
@@ -587,7 +588,7 @@ export const AdminAssessmentsWorkspace: React.FC<AdminAssessmentsWorkspaceProps>
           <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
             <button
               type="submit"
-              className="rounded-lg bg-[#0A1124] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-[#15131B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#262330]"
             >
               {editingQuizId ? 'Save Quiz Changes' : 'Create Quiz'}
             </button>
@@ -704,7 +705,7 @@ export const AdminAssessmentsWorkspace: React.FC<AdminAssessmentsWorkspaceProps>
           <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
             <button
               type="submit"
-              className="rounded-lg bg-[#0A1124] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-[#15131B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#262330]"
             >
               {editingQuestionId ? 'Save Question' : 'Add Question'}
             </button>
@@ -786,7 +787,7 @@ export const AdminAssessmentsWorkspace: React.FC<AdminAssessmentsWorkspaceProps>
           <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
             <button
               type="submit"
-              className="rounded-lg bg-[#0A1124] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-[#15131B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#262330]"
             >
               {editingFlashcardId ? 'Save Flashcard' : 'Create Flashcard'}
             </button>

@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React from 'react';
+import { Link } from 'react-router-dom';
 import {
   ShieldCheck,
   FileText,
@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   BookOpen,
   ArrowUpRight,
-  Users,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 
@@ -24,7 +23,6 @@ interface TocSection {
 }
 
 const PRIVACY_SECTIONS: TocSection[] = [
-  { id: 'youth-safety', number: '00', title: 'Privacy & Safety for Young Learners & Parents' },
   { id: 'overview', number: '01', title: 'About CoinEdu & Scope of This Policy' },
   { id: 'information-collected', number: '02', title: 'Information We Collect' },
   { id: 'automatic-collection', number: '03', title: 'Information Collected Automatically' },
@@ -45,22 +43,21 @@ const PRIVACY_SECTIONS: TocSection[] = [
 const TERMS_SECTIONS: TocSection[] = [
   { id: 'acceptance', number: '01', title: 'Acceptance of Terms' },
   { id: 'platform-description', number: '02', title: 'Description of CoinEdu & Educational Services' },
-  { id: 'financial-disclaimer', number: '03', title: 'Cryptocurrency, Digital Assets & Financial Disclaimer' },
-  { id: 'eligibility-registration', number: '04', title: 'Eligibility & Account Registration' },
-  { id: 'account-security', number: '05', title: 'User Responsibilities & Account Security' },
-  { id: 'educational-materials', number: '06', title: 'Courses, Calculators, Quizzes & Learning Materials' },
-  { id: 'free-paid-content', number: '07', title: 'Free and Paid Educational Content' },
-  { id: 'intellectual-property', number: '08', title: 'Intellectual Property & Copyright Ownership' },
-  { id: 'usage-restrictions', number: '09', title: 'Restrictions on Copying & Commercial Exploitation' },
-  { id: 'prohibited-conduct', number: '10', title: 'Community Rules & Prohibited Activities' },
-  { id: 'suspension-termination', number: '11', title: 'Account Suspension & Termination' },
-  { id: 'third-party-links', number: '12', title: 'Third-Party Links & External Services' },
-  { id: 'service-availability', number: '13', title: 'Website Availability & Service Interruptions' },
-  { id: 'warranty-disclaimer', number: '14', title: 'Disclaimer of Warranties' },
-  { id: 'limitation-liability', number: '15', title: 'Limitation of Liability' },
-  { id: 'changes-to-terms', number: '16', title: 'Changes to Services and Terms' },
-  { id: 'governing-law', number: '17', title: 'Governing Law & Jurisdiction in India' },
-  { id: 'legal-contact', number: '18', title: 'Contact Information for Legal Questions' },
+  { id: 'eligibility-registration', number: '03', title: 'Eligibility & Account Registration' },
+  { id: 'account-security', number: '04', title: 'User Responsibilities & Account Security' },
+  { id: 'educational-materials', number: '05', title: 'Courses, Calculators, Quizzes & Learning Materials' },
+  { id: 'free-paid-content', number: '06', title: 'Free and Paid Educational Content' },
+  { id: 'intellectual-property', number: '07', title: 'Intellectual Property & Copyright Ownership' },
+  { id: 'usage-restrictions', number: '08', title: 'Restrictions on Copying & Commercial Exploitation' },
+  { id: 'prohibited-conduct', number: '09', title: 'Community Rules & Prohibited Activities' },
+  { id: 'suspension-termination', number: '10', title: 'Account Suspension & Termination' },
+  { id: 'third-party-links', number: '11', title: 'Third-Party Links & External Services' },
+  { id: 'service-availability', number: '12', title: 'Website Availability & Service Interruptions' },
+  { id: 'warranty-disclaimer', number: '13', title: 'Disclaimer of Warranties' },
+  { id: 'limitation-liability', number: '14', title: 'Limitation of Liability' },
+  { id: 'changes-to-terms', number: '15', title: 'Changes to Services and Terms' },
+  { id: 'governing-law', number: '16', title: 'Governing Law & Jurisdiction in India' },
+  { id: 'legal-contact', number: '17', title: 'Contact Information for Legal Questions' },
 ];
 
 function scrollToSection(id: string) {
@@ -75,7 +72,7 @@ export const EducationalDisclaimerBanner: React.FC<{ compact?: boolean }> = ({ c
     <div
       role="region"
       aria-label="Important Educational and Financial Disclaimer"
-      className={`rounded-2xl border border-amber-500/30 bg-[#0A1124] text-slate-100 shadow-sm ${
+      className={`rounded-2xl border border-amber-500/30 bg-[#0B2F61] text-slate-100 shadow-sm ${
         compact ? 'p-5' : 'p-6 sm:p-7'
       }`}
     >
@@ -128,85 +125,22 @@ export const EducationalDisclaimerBanner: React.FC<{ compact?: boolean }> = ({ c
 };
 
 export const PrivacyPolicyPage: React.FC = () => {
-  const { hash } = useLocation();
-
-  useEffect(() => {
-    if (!hash) return;
-    const targetId = hash.replace('#', '');
-    const timer = window.setTimeout(() => scrollToSection(targetId), 120);
-    return () => window.clearTimeout(timer);
-  }, [hash]);
-
   return (
     <div className="bg-slate-50 pb-20">
       {/* Hero Header */}
-      <section className="border-b border-slate-800 bg-[#0A1124] text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-300">
-              <ShieldCheck className="h-4 w-4 text-cyan-400" />
-              <span>Legal & Data Protection Documentation</span>
-            </div>
-            <div className="flex items-center gap-3 text-xs text-slate-300">
-              <span>Last Updated: <strong className="text-white">{LAST_UPDATED_DATE}</strong></span>
-              <span aria-hidden="true">•</span>
-              <Link
-                to="/terms-of-service"
-                className="inline-flex items-center gap-1 font-semibold text-cyan-400 hover:text-cyan-300"
-              >
-                <span>View Terms of Service</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="mt-5 max-w-3xl">
-            <h1 className="font-display text-3xl font-black tracking-tight text-white sm:text-4xl">
+      <section className="border-b border-slate-800 bg-[#0B2F61] text-white">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+          <div className="max-w-3xl">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Privacy Policy
             </h1>
-            <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
-              This Privacy Policy explains how <strong className="text-white">CoinEdu</strong> (<span className="text-cyan-400">https://coinedu.in</span>) collects, uses, stores, protects, and handles personal data when you browse our website, use our financial calculators, or register a student learning account.
-            </p>
-            <p className="mt-2 text-xs font-semibold tracking-wide text-amber-300">
-              Motto: “Learn Smart. Invest Wise. Grow Together.”
-            </p>
           </div>
         </div>
       </section>
 
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-        {/* Plain-Language Summary (At a Glance) */}
-        <section
-          aria-label="Plain-language privacy summary"
-          className="mb-6 rounded-2xl border border-cyan-200 bg-white p-6 shadow-2xs"
-        >
-          <h2 className="font-display text-lg font-bold text-slate-900">
-            Your privacy on CoinEdu, in simple terms
-          </h2>
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs text-slate-700 leading-relaxed">
-            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
-              <p className="font-bold text-slate-900">Browse without an account</p>
-              <p className="mt-1">All calculators, guides, glossary terms, and course outlines work without signing up.</p>
-            </div>
-            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
-              <p className="font-bold text-slate-900">Minimal account info</p>
-              <p className="mt-1">If you join, we only keep your name, email, chosen @username, and learning progress.</p>
-            </div>
-            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
-              <p className="font-bold text-slate-900">Zero data selling or ads</p>
-              <p className="mt-1">We never sell personal data or run third-party advertising trackers on students.</p>
-            </div>
-            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
-              <p className="font-bold text-slate-900">You stay in control</p>
-              <p className="mt-1">Update your profile anytime or email support@coinedu.in to delete your account.</p>
-            </div>
-          </div>
-        </section>
-
-        <EducationalDisclaimerBanner />
-
         {/* Key Privacy Commitments */}
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
             <div className="flex items-center gap-2.5 text-xs font-bold text-slate-900">
               <CheckCircle2 className="h-4 w-4 text-emerald-600" />
@@ -275,42 +209,6 @@ export const PrivacyPolicyPage: React.FC = () => {
 
           {/* Policy Content */}
           <div className="space-y-6 lg:col-span-8">
-            <section
-              id="youth-safety"
-              className="scroll-mt-24 rounded-2xl border border-cyan-200 bg-cyan-50/40 p-6 sm:p-8 shadow-2xs"
-            >
-              <div className="flex items-center gap-2 text-xs font-bold text-cyan-800">
-                <Users className="h-4 w-4" />
-                <span>PRIVACY & SAFETY FOR YOUNG LEARNERS & PARENTS</span>
-              </div>
-              <h2 className="mt-1.5 text-lg sm:text-xl font-bold text-slate-900">
-                Safe, transparent learning for teenagers (15–21) and families
-              </h2>
-              <div className="mt-3 space-y-3 text-sm text-slate-700 leading-relaxed">
-                <p>
-                  Because many CoinEdu learners are high school and college students, we build privacy and safety into the platform from the start:
-                </p>
-                <ul className="list-disc pl-5 space-y-2">
-                  <li>
-                    <strong>Under-18 Protections:</strong> Learners under 18 can freely explore our public lessons, calculators, and glossary without registering. Creating a student account under age 18 should be done with a parent or legal guardian’s knowledge and consent (see Section 13 below).
-                  </li>
-                  <li>
-                    <strong>No Profiling or Targeted Ads:</strong> CoinEdu never builds advertising profiles, runs behavioral tracking cookies, or shares student accounts with brokers or promotional marketers.
-                  </li>
-                  <li>
-                    <strong>Controlled Community Identity:</strong> Your email address is never shown publicly in Community Q&A, and every post includes reporting and admin moderation safeguards.
-                  </li>
-                  <li>
-                    <strong>Parent & Guardian Requests:</strong> Parents or guardians with questions—or who wish to review or delete a minor’s account—can email{' '}
-                    <a href="mailto:support@coinedu.in" className="font-semibold text-cyan-800 underline">
-                      support@coinedu.in
-                    </a>{' '}
-                    for prompt assistance.
-                  </li>
-                </ul>
-              </div>
-            </section>
-
             <section id="overview" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-700">
                 <span>SECTION 01</span>
@@ -655,7 +553,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               </div>
             </section>
 
-            <section id="privacy-contact" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-[#0A1124] p-6 sm:p-8 text-white shadow-2xs">
+            <section id="privacy-contact" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-[#0B2F61] p-6 sm:p-8 text-white shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-400">
                 <span>SECTION 15</span>
               </div>
@@ -697,85 +595,22 @@ export const PrivacyPolicyPage: React.FC = () => {
 };
 
 export const TermsOfServicePage: React.FC = () => {
-  const { hash } = useLocation();
-
-  useEffect(() => {
-    if (!hash) return;
-    const targetId = hash.replace('#', '');
-    const timer = window.setTimeout(() => scrollToSection(targetId), 120);
-    return () => window.clearTimeout(timer);
-  }, [hash]);
-
   return (
     <div className="bg-slate-50 pb-20">
       {/* Hero Header */}
-      <section className="border-b border-slate-800 bg-[#0A1124] text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-300">
-              <FileText className="h-4 w-4 text-cyan-400" />
-              <span>Platform Usage Agreement & Educational Disclaimers</span>
-            </div>
-            <div className="flex items-center gap-3 text-xs text-slate-300">
-              <span>Last Updated: <strong className="text-white">{LAST_UPDATED_DATE}</strong></span>
-              <span aria-hidden="true">•</span>
-              <Link
-                to="/privacy-policy"
-                className="inline-flex items-center gap-1 font-semibold text-cyan-400 hover:text-cyan-300"
-              >
-                <span>View Privacy Policy</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="mt-5 max-w-3xl">
-            <h1 className="font-display text-3xl font-black tracking-tight text-white sm:text-4xl">
+      <section className="border-b border-slate-800 bg-[#0B2F61] text-white">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+          <div className="max-w-3xl">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Terms of Service
             </h1>
-            <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
-              These Terms of Service (“Terms”) govern your access to and use of <strong className="text-white">CoinEdu</strong> (<span className="text-cyan-400">https://coinedu.in</span>), including all courses, lessons, financial calculators, quizzes, flashcards, articles, live event listings, and community features.
-            </p>
-            <p className="mt-2 text-xs font-semibold tracking-wide text-amber-300">
-              Motto: “Learn Smart. Invest Wise. Grow Together.”
-            </p>
           </div>
         </div>
       </section>
 
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-        {/* Plain-Language Summary (At a Glance) */}
-        <section
-          aria-label="Plain-language terms summary"
-          className="mb-6 rounded-2xl border border-cyan-200 bg-white p-6 shadow-2xs"
-        >
-          <h2 className="font-display text-lg font-bold text-slate-900">
-            The key rules for using CoinEdu
-          </h2>
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs text-slate-700 leading-relaxed">
-            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
-              <p className="font-bold text-slate-900">Education only</p>
-              <p className="mt-1">Courses and calculators teach concepts—they are never personalized financial or investment advice.</p>
-            </div>
-            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
-              <p className="font-bold text-slate-900">Respectful community</p>
-              <p className="mt-1">Ask honest questions and help peers—no spam, financial scams, or abusive behavior.</p>
-            </div>
-            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
-              <p className="font-bold text-slate-900">Keep your login safe</p>
-              <p className="mt-1">Use accurate account info and never share your password or reset links with others.</p>
-            </div>
-            <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
-              <p className="font-bold text-slate-900">Fair content use</p>
-              <p className="mt-1">Use CoinEdu lessons for personal learning—do not copy or resell platform materials.</p>
-            </div>
-          </div>
-        </section>
-
-        <EducationalDisclaimerBanner />
-
         {/* Main Layout: Table of Contents + Document Body */}
-        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Table of Contents */}
           <aside className="lg:col-span-4">
             <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
@@ -851,43 +686,9 @@ export const TermsOfServicePage: React.FC = () => {
               </div>
             </section>
 
-            <section id="financial-disclaimer" className="scroll-mt-24 rounded-2xl border border-amber-300 bg-amber-50/60 p-6 sm:p-8 shadow-2xs">
-              <div className="flex items-center gap-2 text-xs font-bold text-amber-800">
-                <span>SECTION 03</span>
-              </div>
-              <h2 className="mt-1 text-lg sm:text-xl font-bold text-slate-900">
-                Important Cryptocurrency, Digital Assets & Financial Disclaimer
-              </h2>
-              <div className="mt-3 space-y-3 text-sm text-slate-800 leading-relaxed">
-                <p className="font-semibold">
-                  PLEASE READ THIS SECTION CAREFULLY BEFORE USING ANY COURSE, ARTICLE, OR CALCULATOR ON COINEDU:
-                </p>
-                <ol className="list-decimal pl-5 space-y-2">
-                  <li>
-                    <strong>Educational Platform Only — Not an Advisory or Exchange Service:</strong> CoinEdu is strictly an educational platform. CoinEdu is <strong>not</strong> a financial advisory service, investment advisor, research analyst, stockbroker, mutual fund distributor, or cryptocurrency exchange. CoinEdu is <strong>not</strong> registered with the Securities and Exchange Board of India (SEBI), the Reserve Bank of India (RBI), or any international financial regulatory authority.
-                  </li>
-                  <li>
-                    <strong>No Personalized Recommendations:</strong> Nothing published on CoinEdu—including course chapters, videos, presentations, quizzes, flashcards, glossary definitions, mathematical calculator outputs, or community posts—constitutes a recommendation, solicitation, or offer to buy, sell, or hold any security, mutual fund, stock, bond, Bitcoin, cryptocurrency, or digital asset.
-                  </li>
-                  <li>
-                    <strong>No Guarantee of Profit or Returns:</strong> All mathematical calculators (such as SIP, Compound Interest, EMI, CAGR, and Inflation calculators) produce illustrative mathematical projections based on user-entered assumptions. Historical or hypothetical rates of return never guarantee future performance.
-                  </li>
-                  <li>
-                    <strong>Substantial Risks of Cryptocurrency & Digital Assets:</strong> Cryptocurrencies, Bitcoin, blockchain tokens, and digital assets are highly volatile, speculative, and subject to technological, cybersecurity, liquidity, tax (including Indian VDA taxation under the Income-tax Act, 1961), and regulatory risks. You can lose some or all of the money you invest.
-                  </li>
-                  <li>
-                    <strong>Duty to Conduct Independent Research (DYOR):</strong> You are solely responsible for evaluating the merits and risks of any financial decision. Before acting on any financial concept learned on CoinEdu, you should consult a qualified, SEBI-registered investment adviser, chartered accountant, or legal professional.
-                  </li>
-                  <li>
-                    <strong>No Responsibility for Financial Losses:</strong> To the maximum extent permitted by law, CoinEdu, its founders, educators, administrators, and contributors shall not be liable for any trading loss, investment loss, tax liability, or financial damage arising directly or indirectly from your reliance on educational material on the platform.
-                  </li>
-                </ol>
-              </div>
-            </section>
-
             <section id="eligibility-registration" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-700">
-                <span>SECTION 04</span>
+                <span>SECTION 03</span>
               </div>
               <h2 className="mt-1 text-lg sm:text-xl font-bold text-slate-900">
                 Eligibility and Account Registration
@@ -904,7 +705,7 @@ export const TermsOfServicePage: React.FC = () => {
 
             <section id="account-security" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-700">
-                <span>SECTION 05</span>
+                <span>SECTION 04</span>
               </div>
               <h2 className="mt-1 text-lg sm:text-xl font-bold text-slate-900">
                 User Responsibilities & Account Security
@@ -920,7 +721,7 @@ export const TermsOfServicePage: React.FC = () => {
 
             <section id="educational-materials" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-700">
-                <span>SECTION 06</span>
+                <span>SECTION 05</span>
               </div>
               <h2 className="mt-1 text-lg sm:text-xl font-bold text-slate-900">
                 Educational Courses, Videos, Presentations, Quizzes & Learning Materials
@@ -937,7 +738,7 @@ export const TermsOfServicePage: React.FC = () => {
 
             <section id="free-paid-content" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-700">
-                <span>SECTION 07</span>
+                <span>SECTION 06</span>
               </div>
               <h2 className="mt-1 text-lg sm:text-xl font-bold text-slate-900">
                 Free and Paid Educational Content
@@ -954,7 +755,7 @@ export const TermsOfServicePage: React.FC = () => {
 
             <section id="intellectual-property" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-700">
-                <span>SECTION 08</span>
+                <span>SECTION 07</span>
               </div>
               <h2 className="mt-1 text-lg sm:text-xl font-bold text-slate-900">
                 Intellectual Property & Copyright Ownership
@@ -968,7 +769,7 @@ export const TermsOfServicePage: React.FC = () => {
 
             <section id="usage-restrictions" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-700">
-                <span>SECTION 09</span>
+                <span>SECTION 08</span>
               </div>
               <h2 className="mt-1 text-lg sm:text-xl font-bold text-slate-900">
                 Restrictions on Copying, Redistributing or Commercially Exploiting Content
@@ -987,7 +788,7 @@ export const TermsOfServicePage: React.FC = () => {
 
             <section id="prohibited-conduct" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-700">
-                <span>SECTION 10</span>
+                <span>SECTION 09</span>
               </div>
               <h2 className="mt-1 text-lg sm:text-xl font-bold text-slate-900">
                 Rules for Using the Website & Prohibited Activities
@@ -1007,7 +808,7 @@ export const TermsOfServicePage: React.FC = () => {
 
             <section id="suspension-termination" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-700">
-                <span>SECTION 11</span>
+                <span>SECTION 10</span>
               </div>
               <h2 className="mt-1 text-lg sm:text-xl font-bold text-slate-900">
                 Account Suspension and Termination
@@ -1021,7 +822,7 @@ export const TermsOfServicePage: React.FC = () => {
 
             <section id="third-party-links" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-700">
-                <span>SECTION 12</span>
+                <span>SECTION 11</span>
               </div>
               <h2 className="mt-1 text-lg sm:text-xl font-bold text-slate-900">
                 Third-Party Links and External Services
@@ -1035,7 +836,7 @@ export const TermsOfServicePage: React.FC = () => {
 
             <section id="service-availability" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-700">
-                <span>SECTION 13</span>
+                <span>SECTION 12</span>
               </div>
               <h2 className="mt-1 text-lg sm:text-xl font-bold text-slate-900">
                 Website Availability & Service Interruptions
@@ -1049,7 +850,7 @@ export const TermsOfServicePage: React.FC = () => {
 
             <section id="warranty-disclaimer" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-700">
-                <span>SECTION 14</span>
+                <span>SECTION 13</span>
               </div>
               <h2 className="mt-1 text-lg sm:text-xl font-bold text-slate-900">
                 Disclaimer of Warranties
@@ -1063,7 +864,7 @@ export const TermsOfServicePage: React.FC = () => {
 
             <section id="limitation-liability" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-700">
-                <span>SECTION 15</span>
+                <span>SECTION 14</span>
               </div>
               <h2 className="mt-1 text-lg sm:text-xl font-bold text-slate-900">
                 Limitation of Liability
@@ -1077,7 +878,7 @@ export const TermsOfServicePage: React.FC = () => {
 
             <section id="changes-to-terms" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-700">
-                <span>SECTION 16</span>
+                <span>SECTION 15</span>
               </div>
               <h2 className="mt-1 text-lg sm:text-xl font-bold text-slate-900">
                 Changes to Services and Terms
@@ -1091,7 +892,7 @@ export const TermsOfServicePage: React.FC = () => {
 
             <section id="governing-law" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-700">
-                <span>SECTION 17</span>
+                <span>SECTION 16</span>
               </div>
               <h2 className="mt-1 text-lg sm:text-xl font-bold text-slate-900">
                 Governing Law and Jurisdiction in India
@@ -1108,7 +909,7 @@ export const TermsOfServicePage: React.FC = () => {
 
             <section id="legal-contact" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-[#0A1124] p-6 sm:p-8 text-white shadow-2xs">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-400">
-                <span>SECTION 18</span>
+                <span>SECTION 17</span>
               </div>
               <h2 className="mt-1 text-lg sm:text-xl font-bold text-white">
                 Contact Information for Legal Questions
@@ -1150,3 +951,119 @@ export const TermsOfServicePage: React.FC = () => {
     </div>
   );
 };
+
+export const CookiePolicyPage: React.FC = () => {
+  return (
+    <div className="min-h-screen bg-slate-50 pb-20">
+      <section className="bg-[#0B2F61] text-white">
+        <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+          <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
+            Cookie Policy
+          </h1>
+          <p className="mt-2 text-sm text-slate-200">
+            Last Updated: {LAST_UPDATED_DATE} · How CoinEdu (https://coinedu.in) uses essential cookies and browser storage.
+          </p>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-5xl px-4 pt-10 sm:px-6 lg:px-8 space-y-6">
+        <section className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-3 text-sm leading-relaxed text-slate-700">
+          <h2 className="font-display text-xl font-bold text-[#0B2F61]">1. What Cookies CoinEdu Uses</h2>
+          <p>
+            CoinEdu uses strictly necessary first-party cookies and limited browser storage solely to authenticate your student or administrator session, maintain security protections, and remember basic interface preferences. We do <strong>not</strong> sell personal data or deploy third-party advertising trackers.
+          </p>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-4 text-sm leading-relaxed text-slate-700">
+          <h2 className="font-display text-xl font-bold text-[#0B2F61]">2. Cookie & Storage Inventory</h2>
+          <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[#0B2F61] text-white">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Cookie / Storage Key</th>
+                  <th className="px-4 py-3 font-semibold">Category</th>
+                  <th className="px-4 py-3 font-semibold">Purpose</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 bg-white text-black">
+                <tr>
+                  <td className="px-4 py-3 font-mono font-semibold">coinedu_session</td>
+                  <td className="px-4 py-3">Strictly Necessary (HttpOnly Cookie)</td>
+                  <td className="px-4 py-3">Keeps signed-in students and administrators authenticated securely across sessions and clears immediately upon logout.</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-mono font-semibold">coinedu_sound_muted</td>
+                  <td className="px-4 py-3">Preferences (Local Storage)</td>
+                  <td className="px-4 py-3">Stores optional UI audio mute preferences locally in your browser.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-3 text-sm leading-relaxed text-slate-700">
+          <h2 className="font-display text-xl font-bold text-[#0B2F61]">3. Managing Cookies</h2>
+          <p>
+            You can clear or block cookies through your browser settings at any time. Please note that disabling the strictly necessary <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">coinedu_session</code> cookie will prevent Student Portal and Admin Portal sign-in, while the public Financial Dictionary will remain accessible.
+          </p>
+        </section>
+      </div>
+    </div>
+  );
+};
+
+export const DisclaimerPage: React.FC = () => {
+  return (
+    <div className="min-h-screen bg-slate-50 pb-20">
+      <section className="bg-[#0B2F61] text-white">
+        <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+          <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
+            Platform Disclaimer
+          </h1>
+          <p className="mt-2 text-sm text-slate-200">
+            Last Updated: {LAST_UPDATED_DATE} · Important disclosures for visitors and students using CoinEdu (https://coinedu.in).
+          </p>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-5xl px-4 pt-10 sm:px-6 lg:px-8 space-y-6">
+        <section className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-3 text-sm leading-relaxed text-slate-700">
+          <h2 className="font-display text-xl font-bold text-[#0B2F61]">1. Strictly Educational Purpose</h2>
+          <p>
+            All financial dictionary definitions, explanations, worked examples, embedded videos, practice assessments, case studies, and personal note tools on <strong>CoinEdu (https://coinedu.in)</strong> are provided strictly for academic learning and general financial literacy.
+          </p>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-3 text-sm leading-relaxed text-slate-700">
+          <h2 className="font-display text-xl font-bold text-[#0B2F61]">2. Not Investment, Tax, Accounting, or Legal Advice</h2>
+          <p>
+            CoinEdu is not a registered investment adviser, stockbroker, tax practitioner, or auditing firm under SEBI, RBI, ICAI, or any other regulatory authority. Nothing on CoinEdu should be construed as personalized investment, taxation, accounting, or legal advice. Always consult a qualified Chartered Accountant, SEBI-registered adviser, or licensed professional before making real-world financial decisions.
+          </p>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-3 text-sm leading-relaxed text-slate-700">
+          <h2 className="font-display text-xl font-bold text-[#0B2F61]">3. Academic & Examination Accuracy</h2>
+          <p>
+            While CoinEdu administrators and verified CoinEdu Specialists carefully review every published financial term and test question, accounting standards (Ind AS, IFRS), tax rules, and university syllabi evolve periodically. Students should cross-check exam-specific regulatory updates against official syllabus publications from their university or professional institute.
+          </p>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-3 text-sm leading-relaxed text-slate-700">
+          <h2 className="font-display text-xl font-bold text-[#0B2F61]">4. Contact</h2>
+          <p>
+            To report an inaccuracy or request a review of any financial term or question, please reach out via our{' '}
+            <Link to="/contact" className="font-semibold text-[#00B8DB] hover:underline">
+              Contact Us
+            </Link>{' '}
+            page or email{' '}
+            <a href="mailto:support@coinedu.in" className="font-semibold text-[#00B8DB] hover:underline">
+              support@coinedu.in
+            </a>
+            .
+          </p>
+        </section>
+      </div>
+    </div>
+  );
+};
+

@@ -2,20 +2,30 @@ import React from 'react';
 
 interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg';
+  variant?: 'default' | 'inverted';
   className?: string;
 }
 
 const SIZE_CLASSES: Record<'sm' | 'md' | 'lg', string> = {
-  sm: 'h-8 w-8 rounded-lg text-[18px] leading-none',
-  md: 'h-10 w-10 rounded-xl text-[22px] leading-none',
-  lg: 'h-11 w-11 rounded-xl text-[25px] leading-none',
+  sm: 'h-8 w-8 rounded-lg text-sm',
+  md: 'h-9 w-9 rounded-lg text-base',
+  lg: 'h-10 w-10 rounded-xl text-lg',
 };
 
-export const BrandLogo: React.FC<BrandLogoProps> = ({ size = 'lg', className = '' }) => {
+export const BrandLogo: React.FC<BrandLogoProps> = ({
+  size = 'md',
+  variant = 'default',
+  className = '',
+}) => {
+  const colorClass =
+    variant === 'inverted'
+      ? 'bg-[#0B2F61] text-white ring-1 ring-[#0B2F61]'
+      : 'bg-[#00B8DB] text-[#0B2F61] ring-1 ring-[#00B8DB]/40';
+
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 select-none items-center justify-center bg-cyan-500 pt-px font-display font-black tracking-tighter text-white shadow-sm ring-1 ring-cyan-300/40 ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex shrink-0 select-none items-center justify-center font-brand font-extrabold tracking-tight ${colorClass} ${SIZE_CLASSES[size]} ${className}`}
     >
       CE
     </span>

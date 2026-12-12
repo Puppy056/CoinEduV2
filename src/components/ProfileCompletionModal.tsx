@@ -132,24 +132,24 @@ export const ProfileCompletionModal: React.FC = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 px-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#14121A]/75 px-4 backdrop-blur-sm"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -8 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-2xl"
+            className="w-full max-w-md rounded-2xl border border-[#E6E3DC] bg-white p-7 shadow-2xl"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700 border border-cyan-200">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F5F3FF] text-[#6D28D9] border border-[#6D28D9]/20">
                 <UserCheck className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="font-display text-lg font-bold text-slate-900">
+                <h2 className="font-display text-lg font-semibold text-[#15131B]">
                   Complete Your CoinEdu Profile
                 </h2>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-[#474454]">
                   Choose the name and public community @username for your student account.
                 </p>
               </div>
@@ -164,7 +164,7 @@ export const ProfileCompletionModal: React.FC = () => {
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div>
-                <label htmlFor="complete-fullname" className="block text-xs font-semibold text-slate-700">
+                <label htmlFor="complete-fullname" className="block text-xs font-semibold text-[#15131B]">
                   Full Name
                 </label>
                 <input
@@ -176,16 +176,16 @@ export const ProfileCompletionModal: React.FC = () => {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter your full name"
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-cyan-600 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#DDD9D0] px-3.5 py-2.5 text-sm text-[#15131B] focus:border-[#6D28D9] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="complete-username" className="block text-xs font-semibold text-slate-700">
+                <label htmlFor="complete-username" className="block text-xs font-semibold text-[#15131B]">
                   CoinEdu Username
                 </label>
                 <div className="relative mt-1.5">
-                  <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm font-semibold text-slate-400">
+                  <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm font-semibold text-[#6E6A7C]">
                     @
                   </span>
                   <input
@@ -197,14 +197,14 @@ export const ProfileCompletionModal: React.FC = () => {
                     value={username}
                     onChange={(e) => setUsername(e.target.value.replace(/^@+/, ''))}
                     placeholder="your_username"
-                    className="w-full rounded-xl border border-slate-300 py-2.5 pl-8 pr-3.5 text-sm text-slate-900 focus:border-cyan-600 focus:outline-none"
+                    className="w-full rounded-xl border border-[#DDD9D0] py-2.5 pl-8 pr-3.5 text-sm text-[#15131B] focus:border-[#6D28D9] focus:outline-none"
                   />
                 </div>
-                <p className="mt-1.5 text-[11px] text-slate-500">
+                <p className="mt-1.5 text-[11px] text-[#6E6A7C]">
                   3–24 characters: lowercase letters, numbers, and underscores. Shown publicly in Community discussions instead of your email.
                 </p>
                 {usernameStatus.checking && (
-                  <p className="mt-1 text-xs text-slate-500">Checking availability...</p>
+                  <p className="mt-1 text-xs text-[#6E6A7C]">Checking availability...</p>
                 )}
                 {!usernameStatus.checking && usernameStatus.available === true && (
                   <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
@@ -220,7 +220,7 @@ export const ProfileCompletionModal: React.FC = () => {
                 )}
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3">
+              <div className="rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] p-3">
                 <label htmlFor="complete-legal-consent" className="flex items-start gap-2.5 cursor-pointer">
                   <input
                     id="complete-legal-consent"
@@ -228,15 +228,15 @@ export const ProfileCompletionModal: React.FC = () => {
                     required
                     checked={acceptedLegal}
                     onChange={(e) => setAcceptedLegal(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500"
+                    className="mt-0.5 h-4 w-4 rounded border-[#DDD9D0] accent-[#6D28D9]"
                   />
-                  <span className="text-xs leading-relaxed text-slate-600">
+                  <span className="text-xs leading-relaxed text-[#474454]">
                     I agree to CoinEdu’s{' '}
                     <Link
                       to="/terms-of-service"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-cyan-700 hover:underline"
+                      className="font-semibold text-[#6D28D9] hover:underline"
                     >
                       Terms of Service
                     </Link>{' '}
@@ -245,7 +245,7 @@ export const ProfileCompletionModal: React.FC = () => {
                       to="/privacy-policy"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-cyan-700 hover:underline"
+                      className="font-semibold text-[#6D28D9] hover:underline"
                     >
                       Privacy Policy
                     </Link>
@@ -257,7 +257,7 @@ export const ProfileCompletionModal: React.FC = () => {
               <button
                 type="submit"
                 disabled={submitting || usernameStatus.available === false}
-                className="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60 transition-all active:scale-[0.99]"
+                className="w-full rounded-xl bg-[#15131B] py-2.5 text-sm font-semibold text-white hover:bg-[#262330] disabled:opacity-60 transition-all active:scale-[0.99]"
               >
                 {submitting ? 'Saving Profile...' : 'Save & Continue to CoinEdu'}
               </button>

@@ -103,36 +103,36 @@ export const StudentPlayHub: React.FC<StudentPlayHubProps> = ({
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       {/* 1. Today's Daily Challenge */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+      <section className="rounded-2xl border border-[#E6E3DC] bg-white p-6 sm:p-8 space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E6E3DC] pb-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-cyan-700">
-              <Zap className="h-4 w-4 text-amber-500" />
-              <span>Daily Learning Challenge</span>
-              <span className="text-slate-300">·</span>
-              <span className="text-slate-600">{dailyChallenge.topic}</span>
+            <div className="flex items-center gap-2 text-xs font-medium text-[#6D28D9]">
+              <Zap className="h-3.5 w-3.5 text-amber-500" />
+              <span>Daily learning check</span>
+              <span className="text-[#DDD9D0]">·</span>
+              <span className="text-[#6E6A7C]">{dailyChallenge.topic}</span>
             </div>
-            <h2 className="font-display text-xl font-bold text-slate-900">
-              Today&apos;s Real-World Money Check
+            <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#15131B]">
+              Today&apos;s real-world money check
             </h2>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             <SpeakButton
               sessionId={`daily-${dailyChallenge.id}`}
               text={`${dailyChallenge.prompt} ${dailyChallenge.options.map((o, i) => `Option ${i + 1}: ${o}`).join('. ')}`}
-              label="Read Question"
+              label="Read question"
             />
-            <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-xs font-bold text-amber-700">
+            <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-xs font-semibold text-amber-700">
               <Coins className="h-3.5 w-3.5 text-amber-500" />
               +{dailyChallenge.coinReward} Coins
             </span>
           </div>
         </div>
 
-        <p className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">
+        <p className="text-[15.5px] font-medium text-[#15131B] leading-relaxed">
           {dailyChallenge.prompt}
         </p>
 
@@ -141,14 +141,14 @@ export const StudentPlayHub: React.FC<StudentPlayHubProps> = ({
             <div className="flex items-start gap-2.5 text-xs text-emerald-950">
               <CheckCircle2 className="h-4 w-4 text-emerald-600 mt-0.5 shrink-0" />
               <div>
-                <p className="font-bold">Today&apos;s Daily Challenge Completed</p>
-                <p className="mt-0.5 text-emerald-900/90 leading-relaxed">
+                <p className="font-semibold">Today&apos;s daily check completed</p>
+                <p className="mt-1 text-emerald-900/90 leading-relaxed text-[13.5px]">
                   {dailyChallenge.explanation}
                 </p>
               </div>
             </div>
-            <span className="font-mono text-xs font-bold text-emerald-800 shrink-0">
-              +{dailyChallenge.coinReward} Coins Earned
+            <span className="font-mono text-xs font-semibold text-emerald-800 shrink-0">
+              +{dailyChallenge.coinReward} Coins earned
             </span>
           </div>
         ) : (
@@ -160,13 +160,15 @@ export const StudentPlayHub: React.FC<StudentPlayHubProps> = ({
                 const isWrongSelected =
                   dailySubmitted && isSelected && idx !== dailyChallenge.correctIndex;
 
-                let cls = 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 text-slate-800';
+                let cls =
+                  'border-[#E6E3DC] bg-white hover:border-[#DDD9D0] hover:bg-[#FAF9F6] text-[#2B2836]';
                 if (isCorrect) {
-                  cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                  cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-medium';
                 } else if (isWrongSelected) {
-                  cls = 'border-red-400 bg-red-50 text-red-950 font-semibold';
+                  cls = 'border-red-400 bg-red-50 text-red-950 font-medium';
                 } else if (isSelected) {
-                  cls = 'border-cyan-600 bg-cyan-50/60 text-slate-900 font-semibold ring-1 ring-cyan-500/30';
+                  cls =
+                    'border-[#6D28D9] bg-[#F5F3FF]/70 text-[#15131B] font-medium ring-1 ring-[#6D28D9]/25';
                 }
 
                 return (
@@ -175,7 +177,7 @@ export const StudentPlayHub: React.FC<StudentPlayHubProps> = ({
                     type="button"
                     disabled={dailySubmitted}
                     onClick={() => handleDailySelect(idx)}
-                    className={`flex min-h-[46px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm transition-colors ${cls}`}
+                    className={`flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-[15px] transition-colors ${cls}`}
                   >
                     <span>{opt}</span>
                     {isCorrect && <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />}
@@ -191,24 +193,24 @@ export const StudentPlayHub: React.FC<StudentPlayHubProps> = ({
                   type="button"
                   disabled={dailySelected === null}
                   onClick={handleDailySubmit}
-                  className="rounded-lg bg-[#0A1124] px-5 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-40 transition-colors"
+                  className="rounded-lg bg-[#15131B] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#2A2635] disabled:opacity-40 transition-colors"
                 >
-                  Check Daily Answer
+                  Check daily answer
                 </button>
               </div>
             ) : (
               <div
-                className={`rounded-xl border p-4 text-xs space-y-2 ${
+                className={`rounded-xl border p-4 text-[13.5px] space-y-2 ${
                   dailySelected === dailyChallenge.correctIndex
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-950'
                     : 'border-amber-200 bg-amber-50 text-amber-950'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-bold">
+                  <p className="font-semibold">
                     {dailySelected === dailyChallenge.correctIndex
-                      ? `Spot on! +${dailyChallenge.coinReward} Coins added to your balance.`
-                      : 'Good try — here is the key financial principle:'}
+                      ? `Spot on — +${dailyChallenge.coinReward} Coins added to your balance.`
+                      : 'Good try — here is the key principle:'}
                   </p>
                   <SpeakButton
                     sessionId={`daily-exp-${dailyChallenge.id}`}
@@ -224,7 +226,7 @@ export const StudentPlayHub: React.FC<StudentPlayHubProps> = ({
                       setDailySelected(null);
                       setDailySubmitted(false);
                     }}
-                    className="inline-flex items-center gap-1 font-semibold text-[#0A1124] hover:underline pt-1"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15131B] hover:underline pt-1"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Try again to claim +{dailyChallenge.coinReward} Coins</span>
@@ -237,30 +239,30 @@ export const StudentPlayHub: React.FC<StudentPlayHubProps> = ({
       </section>
 
       {/* 2. Interactive Financial Decision Challenges */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2">
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#E6E3DC] pb-4">
           <div>
-            <h2 className="font-display text-xl font-bold text-slate-900">
-              Financial Decision Challenges
+            <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#15131B]">
+              Financial decision scenarios
             </h2>
-            <p className="text-xs text-slate-500">
-              Practice real-world money choices built for students and young adults. Earn Coins for smart decisions.
+            <p className="mt-1 text-sm text-[#474454]">
+              Practice everyday money choices built for young adults and earn Coins for sound reasoning.
             </p>
           </div>
-          <p className="font-mono tabular-nums text-xs font-semibold text-slate-600">
-            {gamification.completedChallengeIds.length} / {FINANCIAL_PLAY_CHALLENGES.length} Completed
+          <p className="font-mono tabular-nums text-xs font-medium text-[#6E6A7C]">
+            {gamification.completedChallengeIds.length} / {FINANCIAL_PLAY_CHALLENGES.length} completed
           </p>
         </div>
 
-        {/* Active Challenge Modal-like Inline Stage */}
+        {/* Active Challenge Inline Stage */}
         {activeChallenge && (
-          <div className="rounded-2xl border-2 border-[#0A1124] bg-white p-6 shadow-sm space-y-5">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div className="rounded-2xl border border-[#15131B] bg-white p-6 sm:p-8 shadow-sm space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E6E3DC] pb-4">
               <div>
-                <p className="text-xs font-semibold text-cyan-700">
+                <p className="text-xs font-medium text-[#6D28D9]">
                   {activeChallenge.category} · {activeChallenge.difficulty} · +{activeChallenge.coinReward} Coins
                 </p>
-                <h3 className="mt-1 font-display text-lg font-bold text-slate-900">
+                <h3 className="mt-1 font-display text-xl font-semibold text-[#15131B]">
                   {activeChallenge.title}
                 </h3>
               </div>
@@ -268,23 +270,23 @@ export const StudentPlayHub: React.FC<StudentPlayHubProps> = ({
                 <SpeakButton
                   sessionId={`challenge-${activeChallenge.id}`}
                   text={`${activeChallenge.scenario} ${activeChallenge.question}`}
-                  label="Read Scenario"
+                  label="Read scenario"
                 />
                 <button
                   type="button"
                   onClick={() => setActiveChallengeId(null)}
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="rounded-lg border border-[#DDD9D0] bg-white px-3 py-1.5 text-xs font-medium text-[#474454] hover:bg-[#FAF9F6]"
                 >
                   Close
                 </button>
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800 leading-relaxed">
+            <div className="rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] p-4 sm:p-5 text-[15px] text-[#2B2836] leading-relaxed">
               {activeChallenge.scenario}
             </div>
 
-            <p className="text-sm font-bold text-slate-900">{activeChallenge.question}</p>
+            <p className="text-[15.5px] font-semibold text-[#15131B]">{activeChallenge.question}</p>
 
             <div className="space-y-2.5">
               {activeChallenge.options.map((opt, idx) => {
@@ -293,10 +295,11 @@ export const StudentPlayHub: React.FC<StudentPlayHubProps> = ({
                 const isWrong =
                   challengeSubmitted && selected && idx !== activeChallenge.correctIndex;
 
-                let cls = 'border-slate-200 bg-white hover:bg-slate-50';
+                let cls = 'border-[#E6E3DC] bg-white hover:bg-[#FAF9F6]';
                 if (isCorrect) cls = 'border-emerald-500 bg-emerald-50';
                 else if (isWrong) cls = 'border-red-400 bg-red-50';
-                else if (selected) cls = 'border-cyan-600 bg-cyan-50/60 ring-1 ring-cyan-500/30';
+                else if (selected)
+                  cls = 'border-[#6D28D9] bg-[#F5F3FF]/70 ring-1 ring-[#6D28D9]/25';
 
                 return (
                   <button
@@ -308,8 +311,8 @@ export const StudentPlayHub: React.FC<StudentPlayHubProps> = ({
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-sm font-semibold text-slate-900">{opt.label}</p>
-                        <p className="mt-0.5 text-xs text-slate-600">{opt.detail}</p>
+                        <p className="text-sm font-semibold text-[#15131B]">{opt.label}</p>
+                        <p className="mt-1 text-xs text-[#474454] leading-relaxed">{opt.detail}</p>
                       </div>
                       {isCorrect && <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />}
                       {isWrong && <XCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />}
@@ -325,23 +328,23 @@ export const StudentPlayHub: React.FC<StudentPlayHubProps> = ({
                   type="button"
                   disabled={challengeSelected === null}
                   onClick={handleSubmitChallenge}
-                  className="rounded-lg bg-cyan-500 px-5 py-2.5 text-xs font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-40 transition-colors"
+                  className="rounded-lg bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-40 transition-colors"
                 >
-                  Lock In Decision
+                  Lock in decision
                 </button>
               </div>
             ) : (
               <div
-                className={`rounded-xl border p-4 text-xs space-y-2 ${
+                className={`rounded-xl border p-4 text-[13.5px] space-y-2.5 ${
                   challengeSelected === activeChallenge.correctIndex
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-950'
                     : 'border-amber-200 bg-amber-50 text-amber-950'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-bold">
+                  <p className="font-semibold">
                     {challengeSelected === activeChallenge.correctIndex
-                      ? `Smart Call! You earned +${activeChallenge.coinReward} Coins.`
+                      ? `Smart call — you earned +${activeChallenge.coinReward} Coins.`
                       : 'Not the optimal choice — review the takeaway:'}
                   </p>
                   <SpeakButton
@@ -359,18 +362,18 @@ export const StudentPlayHub: React.FC<StudentPlayHubProps> = ({
                         setChallengeSelected(null);
                         setChallengeSubmitted(false);
                       }}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#0A1124] px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#15131B] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#2A2635]"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
-                      <span>Retry Scenario</span>
+                      <span>Retry scenario</span>
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={() => setActiveChallengeId(null)}
-                    className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                    className="rounded-lg border border-[#DDD9D0] bg-white px-3.5 py-2 text-xs font-medium text-[#15131B] hover:bg-[#FAF9F6]"
                   >
-                    Back to All Challenges
+                    Back to all scenarios
                   </button>
                 </div>
               </div>
@@ -378,35 +381,32 @@ export const StudentPlayHub: React.FC<StudentPlayHubProps> = ({
           </div>
         )}
 
-        {/* Challenge Cards Grid */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {/* Scenarios Editorial List */}
+        <div className="divide-y divide-[#E6E3DC] rounded-2xl border border-[#E6E3DC] bg-white">
           {FINANCIAL_PLAY_CHALLENGES.map((ch) => {
             const done = gamification.completedChallengeIds.includes(ch.id);
             const isOpen = activeChallengeId === ch.id;
             return (
               <div
                 key={ch.id}
-                className={`flex flex-col justify-between rounded-xl border bg-white p-5 transition-colors ${
-                  isOpen
-                    ? 'border-cyan-600 ring-1 ring-cyan-500/30'
-                    : 'border-slate-200 hover:border-slate-300'
+                className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:px-6 transition-colors ${
+                  isOpen ? 'bg-[#F5F3FF]/50' : 'hover:bg-[#FAF9F6]/70'
                 }`}
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-cyan-700">{ch.category}</span>
-                    <span className="font-mono tabular-nums text-slate-500">
-                      {ch.difficulty} · {ch.durationLabel}
-                    </span>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-medium text-[#6D28D9]">{ch.category}</span>
+                    <span className="text-[#DDD9D0]">·</span>
+                    <span className="text-[#6E6A7C]">{ch.difficulty}</span>
                   </div>
-                  <h3 className="mt-2 text-base font-bold text-slate-900">{ch.title}</h3>
-                  <p className="mt-1.5 text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                  <h3 className="text-base font-semibold text-[#15131B]">{ch.title}</h3>
+                  <p className="text-sm text-[#474454] line-clamp-2 leading-relaxed">
                     {ch.scenario}
                   </p>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5">
-                  <span className="inline-flex items-center gap-1 font-mono tabular-nums text-xs font-bold text-amber-700">
+                <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-2 sm:pt-0">
+                  <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-xs font-semibold">
                     {done ? (
                       <>
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
@@ -415,14 +415,14 @@ export const StudentPlayHub: React.FC<StudentPlayHubProps> = ({
                     ) : (
                       <>
                         <Coins className="h-3.5 w-3.5 text-amber-500" />
-                        <span>+{ch.coinReward} Coins</span>
+                        <span className="text-amber-700">+{ch.coinReward} Coins</span>
                       </>
                     )}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleOpenChallenge(ch)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#0A1124] px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#15131B] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#2A2635] transition-colors"
                   >
                     <span>{done ? 'Replay' : 'Play'}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -435,59 +435,61 @@ export const StudentPlayHub: React.FC<StudentPlayHubProps> = ({
       </section>
 
       {/* 3. Course Quizzes & Flashcard Drills */}
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
-          <div className="flex items-center justify-between gap-3">
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-8 rounded-2xl border border-[#E6E3DC] bg-white p-6 sm:p-7 space-y-4">
+          <div className="flex items-start justify-between gap-3 border-b border-[#E6E3DC] pb-4">
             <div>
-              <h2 className="font-display text-lg font-bold text-slate-900">
-                Course Quizzes &amp; Flashcard Drills
+              <h2 className="font-display text-lg sm:text-xl font-semibold text-[#15131B]">
+                Course quizzes &amp; flashcard drills
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="mt-0.5 text-sm text-[#474454]">
                 Jump straight into graded quizzes and 3D active-recall decks from your enrolled courses.
               </p>
             </div>
-            <Award className="h-5 w-5 text-cyan-600 shrink-0" />
+            <Award className="h-5 w-5 text-[#6D28D9] shrink-0 mt-1" />
           </div>
 
           {enrolledCourses.length === 0 ? (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center space-y-2">
-              <p className="text-sm font-semibold text-slate-800">
-                Enrol in a free course to unlock course quizzes &amp; flashcards
+            <div className="rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] p-6 text-center space-y-3">
+              <p className="text-sm font-medium text-[#15131B]">
+                Enrol in a free course to unlock course quizzes and flashcards.
               </p>
               <Link
                 to="/courses"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A1124] px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#15131B] px-4 py-2 text-xs font-medium text-white hover:bg-[#2A2635]"
               >
-                <span>Browse Courses</span>
+                <span>Browse courses</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#E6E3DC]">
               {enrolledCourses.map((item) => (
                 <div
                   key={item.course.id}
-                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-cyan-700">{item.course.categoryName}</p>
-                    <p className="text-sm font-bold text-slate-900 truncate">{item.course.title}</p>
+                    <p className="text-xs font-medium text-[#6D28D9]">{item.course.categoryName}</p>
+                    <p className="text-[15px] font-semibold text-[#15131B] truncate">
+                      {item.course.title}
+                    </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <Link
                       to={`/student/courses/${item.course.id}?mode=quiz`}
                       onClick={() => playSoundEffect('openActivity')}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#6D28D9] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#5B21B6] transition-colors"
                     >
                       <Sparkles className="h-3.5 w-3.5" />
-                      <span>Take Quiz</span>
+                      <span>Take quiz</span>
                     </Link>
                     <Link
                       to={`/student/courses/${item.course.id}?mode=flashcards`}
                       onClick={() => playSoundEffect('openActivity')}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDD9D0] bg-white px-3.5 py-2 text-xs font-medium text-[#15131B] hover:bg-[#FAF9F6] transition-colors"
                     >
-                      <Layers className="h-3.5 w-3.5 text-cyan-700" />
+                      <Layers className="h-3.5 w-3.5 text-[#6D28D9]" />
                       <span>Flashcards</span>
                     </Link>
                   </div>
@@ -497,22 +499,22 @@ export const StudentPlayHub: React.FC<StudentPlayHubProps> = ({
           )}
         </div>
 
-        {/* Future-Ready Competitive Arena Placeholder (honest roadmap slot) */}
-        <div className="lg:col-span-4 rounded-2xl border border-slate-800 bg-[#0A1124] p-6 text-white flex flex-col justify-between space-y-4">
-          <div className="space-y-2.5">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-amber-300">
+        {/* Upcoming Arena Note */}
+        <div className="lg:col-span-4 rounded-2xl border border-[#262330] bg-[#14121A] p-6 sm:p-7 text-white flex flex-col justify-between space-y-5">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 text-xs font-medium text-[#C4B5FD]">
               <Trophy className="h-4 w-4" />
-              <span>Upcoming in Play</span>
+              <span>Coming next in Play</span>
             </div>
-            <h3 className="font-display text-lg font-bold text-white">
-              Peer Quiz Leagues &amp; Weekly Sprints
+            <h3 className="font-display text-xl font-semibold text-white">
+              Peer quiz leagues &amp; weekly sprints
             </h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Earn Coins from courses, daily checks, and scenario challenges today. Timed head-to-head finance sprints and weekly leaderboards are designed to slot right into this arena next.
+            <p className="text-sm text-[#B8B4C4] leading-relaxed">
+              Earn Coins from courses, daily checks, and scenarios today. Timed head-to-head finance sprints and weekly leagues are being built to join this space next.
             </p>
           </div>
-          <div className="border-t border-slate-800 pt-4 text-xs text-slate-400">
-            Keep building your streak and Coin balance—your progress stays linked to your CoinEdu account.
+          <div className="border-t border-[#262330] pt-4 text-xs text-[#918CA0]">
+            Your streak and Coin balance stay linked to your CoinEdu account.
           </div>
         </div>
       </section>

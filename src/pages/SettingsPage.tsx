@@ -273,7 +273,7 @@ export const SettingsPage: React.FC = () => {
               {isAdmin ? <ShieldCheck className="h-4 w-4 text-amber-400" /> : <GraduationCap className="h-4 w-4" />}
               <span className={isAdmin ? 'text-amber-300' : 'text-cyan-400'}>{roleLabel}</span>
             </div>
-            <h1 className="mt-1.5 font-display text-2xl font-black tracking-tight sm:text-3xl">
+            <h1 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
               Account Settings
             </h1>
             <p className="mt-1 text-xs text-slate-300">
@@ -309,7 +309,7 @@ export const SettingsPage: React.FC = () => {
           <aside className="lg:col-span-4 space-y-4">
             <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
               <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0A1124] font-display text-base font-black text-cyan-400">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0A1124] font-display text-base font-bold text-cyan-400">
                   {(user.fullName || user.email || 'C').charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0">

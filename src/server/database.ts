@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { pgAdapter } from './pgAdapter.ts';
 import { setTokenRevocationPersistence } from './security.ts';
+import { createInitialDictionarySeed } from './dictionarySeed.ts';
 import type {
   UserRole,
   UserRecord,
@@ -32,6 +33,21 @@ import type {
   RevokedTokenRecord,
   PasswordResetTokenRecord,
   PasswordResetRequestRecord,
+  Subject,
+  TermCategory,
+  FinancialTerm,
+  SavedTerm,
+  TermSearchEvent,
+  RecentlyViewedTerm,
+  AssessmentQuestion,
+  TestAttemptRecord,
+  TermMasteryRecord,
+  AchievementDefinition,
+  StudentAchievementRecord,
+  SpecialistApplication,
+  SpecialistContribution,
+  ContactSubmission,
+  PlatformSettings,
 } from '../types/models.ts';
 
 export interface RelationalDatabaseState {
@@ -62,6 +78,22 @@ export interface RelationalDatabaseState {
   revoked_tokens: RevokedTokenRecord[];
   password_reset_tokens: PasswordResetTokenRecord[];
   password_reset_requests: PasswordResetRequestRecord[];
+  // CoinEdu Financial Dictionary, Notes, Assessments, Mastery, Specialist & Settings
+  subjects: Subject[];
+  term_categories: TermCategory[];
+  financial_terms: FinancialTerm[];
+  saved_terms: SavedTerm[];
+  term_search_history: TermSearchEvent[];
+  recently_viewed_terms: RecentlyViewedTerm[];
+  assessment_questions: AssessmentQuestion[];
+  test_attempts: TestAttemptRecord[];
+  term_mastery_records: TermMasteryRecord[];
+  achievements: AchievementDefinition[];
+  student_achievements: StudentAchievementRecord[];
+  specialist_applications: SpecialistApplication[];
+  specialist_contributions: SpecialistContribution[];
+  contact_submissions: ContactSubmission[];
+  platform_settings: PlatformSettings;
 }
 
 const DATA_DIR = process.env.COINEDU_TEST_DATA_DIR
@@ -861,11 +893,13 @@ function createInitialSeedState(): RelationalDatabaseState {
     },
   ];
 
+  const dictSeed = createInitialDictionarySeed(now);
+
   return {
     branding: {
       brandName: 'CoinEdu',
       domain: 'coinedu.in',
-      positioning: 'Financial Education and Learning Platform',
+      positioning: 'Financial Dictionary & Learning Platform',
       primarySupportEmail: 'support@coinedu.in',
       liveClassesConfigured: false,
       cryptoPhaseEnabled: false,
@@ -896,6 +930,21 @@ function createInitialSeedState(): RelationalDatabaseState {
     revoked_tokens: [],
     password_reset_tokens: [],
     password_reset_requests: [],
+    subjects: dictSeed.subjects,
+    term_categories: dictSeed.term_categories,
+    financial_terms: dictSeed.financial_terms,
+    saved_terms: [],
+    term_search_history: [],
+    recently_viewed_terms: [],
+    assessment_questions: dictSeed.assessment_questions,
+    test_attempts: [],
+    term_mastery_records: [],
+    achievements: dictSeed.achievements,
+    student_achievements: [],
+    specialist_applications: [],
+    specialist_contributions: [],
+    contact_submissions: [],
+    platform_settings: dictSeed.platform_settings,
   };
 }
 
@@ -961,6 +1010,52 @@ class RelationalDatabaseEngine {
           }))
         : [],
     }));
+    const dictFallback = createInitialDictionarySeed(new Date().toISOString());
+    if (!Array.isArray(parsed.subjects) || parsed.subjects.length === 0) {
+      parsed.subjects = dictFallback.subjects;
+    }
+    if (!Array.isArray(parsed.term_categories) || parsed.term_categories.length === 0) {
+      parsed.term_categories = dictFallback.term_categories;
+    }
+    if (!Array.isArray(parsed.financial_terms) || parsed.financial_terms.length === 0) {
+      parsed.financial_terms = dictFallback.financial_terms;
+    }
+    if (!Array.isArray(parsed.saved_terms)) {
+      parsed.saved_terms = [];
+    }
+    if (!Array.isArray(parsed.term_search_history)) {
+      parsed.term_search_history = [];
+    }
+    if (!Array.isArray(parsed.recently_viewed_terms)) {
+      parsed.recently_viewed_terms = [];
+    }
+    if (!Array.isArray(parsed.assessment_questions) || parsed.assessment_questions.length === 0) {
+      parsed.assessment_questions = dictFallback.assessment_questions;
+    }
+    if (!Array.isArray(parsed.test_attempts)) {
+      parsed.test_attempts = [];
+    }
+    if (!Array.isArray(parsed.term_mastery_records)) {
+      parsed.term_mastery_records = [];
+    }
+    if (!Array.isArray(parsed.achievements) || parsed.achievements.length === 0) {
+      parsed.achievements = dictFallback.achievements;
+    }
+    if (!Array.isArray(parsed.student_achievements)) {
+      parsed.student_achievements = [];
+    }
+    if (!Array.isArray(parsed.specialist_applications)) {
+      parsed.specialist_applications = [];
+    }
+    if (!Array.isArray(parsed.specialist_contributions)) {
+      parsed.specialist_contributions = [];
+    }
+    if (!Array.isArray(parsed.contact_submissions)) {
+      parsed.contact_submissions = [];
+    }
+    if (!parsed.platform_settings || typeof parsed.platform_settings !== 'object') {
+      parsed.platform_settings = dictFallback.platform_settings;
+    }
     return parsed;
   }
 
@@ -1118,6 +1213,15 @@ class RelationalDatabaseEngine {
       roleName: user.roleName,
       isActive: user.isActive,
       bio: user.bio,
+      profilePictureUrl: user.profilePictureUrl || '',
+      phone: user.phone || '',
+      college: user.college || '',
+      courseOfStudy: user.courseOfStudy || '',
+      yearOfStudy: user.yearOfStudy || '',
+      isSpecialist: Boolean(user.isSpecialist),
+      specialistApprovedAt: user.specialistApprovedAt ?? null,
+      specialistBio: user.specialistBio || '',
+      lastActiveAt: user.lastActiveAt || user.updatedAt,
       createdAt: user.createdAt,
       permissions,
     };

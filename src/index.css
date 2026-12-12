@@ -1,26 +1,72 @@
 @import "tailwindcss";
 
+@theme {
+  --color-brand-cyan: #00B8DB;
+  --color-brand-cyan-dark: #009AB8;
+  --color-brand-cyan-soft: #E6F8FC;
+  --color-brand-navy: #0B2F61;
+  --color-brand-navy-dark: #072043;
+  --color-brand-navy-light: #123F7D;
+  --color-brand-black: #000000;
+
+  --font-brand: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
 @layer base {
   :root {
-    --font-display: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    --brand-cyan: #00B8DB;
+    --brand-navy: #0B2F61;
+    --brand-black: #000000;
+    --font-brand: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'IBM Plex Mono', monospace;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #F8FAFC;
+    color: #000000;
+  }
+
+  body,
+  button,
+  input,
+  select,
+  textarea {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    font-family: var(--font-sans);
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #F8FAFC;
+    color: #000000;
+    overflow-x: hidden;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
+
+  *:focus-visible {
+    outline: 2px solid #00B8DB;
+    outline-offset: 2px;
+  }
+}
+
+.font-brand {
+  font-family: var(--font-brand);
 }
 
 .font-display {
   font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
 .font-sans {
@@ -34,10 +80,6 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-html {
-  scroll-behavior: smooth;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -70,7 +112,7 @@ input[type='range'].coinedu-slider {
   appearance: none;
   height: 6px;
   border-radius: 9999px;
-  background: #e2e8f0;
+  background: #E2E8F0;
   outline: none;
 }
 
@@ -80,25 +122,24 @@ input[type='range'].coinedu-slider::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #0891b2;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+  background: #00B8DB;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(11, 47, 97, 0.25);
   cursor: pointer;
   transition: transform 0.14s ease, background-color 0.14s ease;
 }
 
 input[type='range'].coinedu-slider::-webkit-slider-thumb:hover {
-  background: #0e7490;
-  transform: scale(1.1);
+  background: #0B2F61;
+  transform: scale(1.08);
 }
 
 input[type='range'].coinedu-slider::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #0891b2;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+  background: #00B8DB;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(11, 47, 97, 0.25);
   cursor: pointer;
 }
-

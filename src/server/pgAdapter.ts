@@ -154,11 +154,13 @@ export class PostgresUrlAdapter {
         this.pool = global._coineduPgPool;
       }
 
-      // Apply relational SQL migration idempotently (never drops or destroys data)
-      const migrationPath = path.resolve(process.cwd(), 'migrations/001_initial_schema.sql');
-      if (fs.existsSync(migrationPath)) {
-        const migrationSql = fs.readFileSync(migrationPath, 'utf8');
-        await this.pool.query(migrationSql);
+      // Apply relational SQL migrations idempotently (never drops or destroys data)
+      for (const migrationFile of ['migrations/001_initial_schema.sql', 'migrations/002_dictionary_platform.sql']) {
+        const migrationPath = path.resolve(process.cwd(), migrationFile);
+        if (fs.existsSync(migrationPath)) {
+          const migrationSql = fs.readFileSync(migrationPath, 'utf8');
+          await this.pool.query(migrationSql);
+        }
       }
 
       await this.pool.query(`

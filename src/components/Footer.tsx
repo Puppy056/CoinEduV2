@@ -1,147 +1,119 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { BrandLogo } from './BrandLogo';
 
 export const Footer: React.FC = () => {
-  const { overview, user } = useAuth();
-  const brandName = overview?.branding.brandName || 'CoinEdu';
-  const domain = overview?.branding.domain || 'coinedu.in';
+  const { user } = useAuth();
+  const location = useLocation();
+
+  // Hide public footer inside authenticated sidebar portal workspaces
+  const isPortalShell =
+    location.pathname.startsWith('/student') ||
+    location.pathname === '/admin' ||
+    location.pathname.startsWith('/admin/');
+
+  if (isPortalShell && location.pathname !== '/admin/bootstrap') {
+    return null;
+  }
 
   return (
-    <footer className="border-t border-slate-800 bg-[#0A1124] text-slate-300">
+    <footer className="border-t border-[#123F7D] bg-[#0B2F61] text-white/85">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          {/* Brand Column */}
-          <div className="md:col-span-5 space-y-3">
-            <Link to="/" className="inline-flex items-center gap-3 text-white">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
+          <div className="md:col-span-1">
+            <Link to="/" className="flex items-center gap-2.5 text-white">
               <BrandLogo size="md" />
-              <span className="font-display text-xl font-black tracking-tight text-white">
-                {brandName}
+              <span className="font-brand text-xl font-extrabold tracking-tight text-white">
+                CoinEdu
               </span>
             </Link>
-            <p className="max-w-sm text-sm leading-relaxed text-slate-400">
-              Understand the money behind everything. Interactive financial education for students, teens, and everyday beginners.
-            </p>
-            <p className="text-xs font-semibold text-cyan-400">
-              “Learn Smart. Invest Wise. Grow Together.”
+            <p className="mt-3 text-sm leading-relaxed text-white/75">
+              A searchable financial dictionary and learning platform built for B.Com, ACCA, BBA, MBA, CA, CMA, Economics, and Banking students.
             </p>
           </div>
 
-          {/* Explore Column */}
-          <div className="md:col-span-2">
-            <h3 className="text-xs font-semibold tracking-wider text-slate-200">
-              Explore
-            </h3>
-            <ul className="mt-3 space-y-2.5 text-sm text-slate-400">
+          <div>
+            <h3 className="text-sm font-bold text-white">Financial Dictionary</h3>
+            <ul className="mt-3 space-y-2.5 text-sm text-white/75">
               <li>
-                <Link to="/explore" className="hover:text-cyan-400 transition-colors">
-                  Explore Topics
+                <Link to="/dictionary" className="hover:text-[#00B8DB] transition-colors">
+                  Browse All Terms
                 </Link>
               </li>
               <li>
-                <Link to="/courses" className="hover:text-cyan-400 transition-colors">
-                  Courses
+                <Link to="/dictionary?sort=popular" className="hover:text-[#00B8DB] transition-colors">
+                  Popular Financial Terms
                 </Link>
               </li>
               <li>
-                <Link to="/tools" className="hover:text-cyan-400 transition-colors">
-                  Calculators
+                <Link to="/dictionary?sort=recent" className="hover:text-[#00B8DB] transition-colors">
+                  Recently Added Terms
                 </Link>
               </li>
               <li>
-                <Link to="/resources" className="hover:text-cyan-400 transition-colors">
-                  Guides & Glossary
+                <Link to="/tools" className="hover:text-[#00B8DB] transition-colors">
+                  Financial Calculators
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Platform Column */}
-          <div className="md:col-span-2">
-            <h3 className="text-xs font-semibold tracking-wider text-slate-200">
-              Platform
-            </h3>
-            <ul className="mt-3 space-y-2.5 text-sm text-slate-400">
+          <div>
+            <h3 className="text-sm font-bold text-white">Platform</h3>
+            <ul className="mt-3 space-y-2.5 text-sm text-white/75">
               <li>
-                <Link to="/about" className="hover:text-cyan-400 transition-colors">
-                  About
+                <Link to={user ? '/student' : '/register'} className="hover:text-[#00B8DB] transition-colors">
+                  {user ? 'Student Portal' : 'Create Student Account'}
                 </Link>
               </li>
               <li>
-                <a
-                  href="mailto:support@coinedu.in"
-                  className="hover:text-cyan-400 transition-colors"
-                >
-                  Contact
-                </a>
+                <Link to="/become-specialist" className="hover:text-[#00B8DB] transition-colors">
+                  Become a Specialist
+                </Link>
               </li>
-              {!user ? (
-                <li>
-                  <Link to="/register" className="hover:text-cyan-400 transition-colors">
-                    Get Started
-                  </Link>
-                </li>
-              ) : (
-                <li>
-                  <Link to="/student" className="hover:text-cyan-400 transition-colors">
-                    Student Portal
-                  </Link>
-                </li>
-              )}
+              <li>
+                <Link to="/about" className="hover:text-[#00B8DB] transition-colors">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="hover:text-[#00B8DB] transition-colors">
+                  Contact Us
+                </Link>
+              </li>
             </ul>
           </div>
 
-          {/* Trust & Legal Column */}
-          <div className="md:col-span-3">
-            <h3 className="text-xs font-semibold tracking-wider text-slate-200">
-              Trust & Legal
-            </h3>
-            <ul className="mt-3 space-y-2.5 text-sm text-slate-400">
+          <div>
+            <h3 className="text-sm font-bold text-white">Legal & Policies</h3>
+            <ul className="mt-3 space-y-2.5 text-sm text-white/75">
               <li>
-                <Link
-                  to="/privacy-policy#youth-safety"
-                  className="hover:text-cyan-400 transition-colors"
-                >
-                  Privacy & Safety
-                </Link>
-              </li>
-              <li>
-                <Link to="/privacy-policy" className="hover:text-cyan-400 transition-colors">
+                <Link to="/privacy-policy" className="hover:text-[#00B8DB] transition-colors">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link to="/terms-of-service" className="hover:text-cyan-400 transition-colors">
-                  Terms of Service
+                <Link to="/terms-of-service" className="hover:text-[#00B8DB] transition-colors">
+                  Terms and Conditions
                 </Link>
               </li>
               <li>
-                <Link
-                  to="/terms-of-service#financial-disclaimer"
-                  className="hover:text-cyan-400 transition-colors"
-                >
-                  Educational Disclaimer
+                <Link to="/cookie-policy" className="hover:text-[#00B8DB] transition-colors">
+                  Cookie Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/disclaimer" className="hover:text-[#00B8DB] transition-colors">
+                  Disclaimer
                 </Link>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Compact Bottom Bar + Educational Disclaimer */}
-        <div className="mt-10 border-t border-slate-800/80 pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-slate-400">
-          <p>
-            © {new Date().getFullYear()} {brandName} ({domain}). All rights reserved.
-          </p>
-          <p className="text-slate-400">
-            Educational content only — not financial, tax, or investment advice.{' '}
-            <Link
-              to="/terms-of-service#financial-disclaimer"
-              className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
-            >
-              Read disclaimer
-            </Link>
-          </p>
+        <div className="mt-10 border-t border-white/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/70">
+          <p>© {new Date().getFullYear()} CoinEdu (coinedu.in). All rights reserved.</p>
         </div>
       </div>
     </footer>

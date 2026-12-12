@@ -38,7 +38,7 @@ export const ActivitySection: React.FC<ActivitySectionProps> = ({
     <div id="activity-section" className={className}>
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Activity
           </h2>
           <p className="mt-1 text-sm text-slate-600">

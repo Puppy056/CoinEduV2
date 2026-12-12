@@ -396,25 +396,25 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
   return (
     <div className="space-y-6">
       {/* Step-by-Step Breadcrumb & Mode Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E6E3DC] bg-white px-5 py-4">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <button
             type="button"
             onClick={() => setStep('courses')}
             className={`font-semibold transition-colors ${
-              step === 'courses' ? 'text-[#0A1124]' : 'text-cyan-700 hover:underline'
+              step === 'courses' ? 'text-[#15131B]' : 'text-[#6D28D9] hover:underline'
             }`}
           >
             Courses ({courses.length})
           </button>
           {selectedCourse && (step === 'chapters' || step === 'lessons') && (
             <>
-              <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+              <ChevronRight className="h-3.5 w-3.5 text-[#6E6A7C]" />
               <button
                 type="button"
                 onClick={() => setStep('chapters')}
                 className={`font-semibold transition-colors ${
-                  step === 'chapters' ? 'text-[#0A1124]' : 'text-cyan-700 hover:underline'
+                  step === 'chapters' ? 'text-[#15131B]' : 'text-[#6D28D9] hover:underline'
                 }`}
               >
                 {selectedCourse.title}
@@ -423,14 +423,14 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
           )}
           {selectedChapter && step === 'lessons' && (
             <>
-              <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-              <span className="font-semibold text-[#0A1124]">{selectedChapter.title}</span>
+              <ChevronRight className="h-3.5 w-3.5 text-[#6E6A7C]" />
+              <span className="font-semibold text-[#15131B]">{selectedChapter.title}</span>
             </>
           )}
           {step === 'categories' && (
             <>
-              <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-              <span className="font-semibold text-[#0A1124]">Categories</span>
+              <ChevronRight className="h-3.5 w-3.5 text-[#6E6A7C]" />
+              <span className="font-semibold text-[#15131B]">Categories</span>
             </>
           )}
         </div>
@@ -439,7 +439,7 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
           <button
             type="button"
             onClick={() => setStep(step === 'categories' ? 'courses' : 'categories')}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="rounded-lg border border-[#DDD9D0] bg-white px-3 py-1.5 text-xs font-semibold text-[#474454] hover:bg-[#FAF9F6]"
           >
             {step === 'categories' ? 'Back to Courses' : `Manage Categories (${categories.length})`}
           </button>
@@ -448,9 +448,9 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
             <button
               type="button"
               onClick={openNewCourse}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A1124] px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#15131B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#262330] whitespace-nowrap shrink-0"
             >
-              <Plus className="h-3.5 w-3.5 text-cyan-400" />
+              <Plus className="h-3.5 w-3.5 text-[#C4B5FD]" />
               <span>New Course</span>
             </button>
           )}
@@ -458,9 +458,9 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
             <button
               type="button"
               onClick={openNewCategory}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A1124] px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#15131B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#262330] whitespace-nowrap shrink-0"
             >
-              <Plus className="h-3.5 w-3.5 text-cyan-400" />
+              <Plus className="h-3.5 w-3.5 text-[#C4B5FD]" />
               <span>New Category</span>
             </button>
           )}
@@ -468,9 +468,9 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
             <button
               type="button"
               onClick={openNewChapter}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A1124] px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#15131B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#262330] whitespace-nowrap shrink-0"
             >
-              <Plus className="h-3.5 w-3.5 text-cyan-400" />
+              <Plus className="h-3.5 w-3.5 text-[#C4B5FD]" />
               <span>Add Chapter</span>
             </button>
           )}
@@ -478,9 +478,9 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
             <button
               type="button"
               onClick={openNewLesson}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A1124] px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#15131B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#262330] whitespace-nowrap shrink-0"
             >
-              <Plus className="h-3.5 w-3.5 text-cyan-400" />
+              <Plus className="h-3.5 w-3.5 text-[#C4B5FD]" />
               <span>Add Learning Content</span>
             </button>
           )}
@@ -489,17 +489,17 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
 
       {/* STEP 1: COURSES LIST */}
       {step === 'courses' && (
-        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 p-4">
+        <div className="rounded-xl border border-[#E6E3DC] bg-white overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6E3DC] p-4">
             <div className="relative w-full sm:w-80">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#6E6A7C]" />
               <input
                 type="search"
                 aria-label="Search courses"
                 placeholder="Search courses..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-xs"
+                className="w-full rounded-lg border border-[#DDD9D0] pl-9 pr-3 py-2 text-xs focus:border-[#6D28D9] focus:outline-none"
               />
             </div>
 
@@ -511,8 +511,8 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
                   onClick={() => setStatusFilter(st)}
                   className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
                     statusFilter === st
-                      ? 'bg-[#0A1124] text-white'
-                      : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
+                      ? 'bg-[#15131B] text-white'
+                      : 'border border-[#E6E3DC] text-[#474454] hover:bg-[#FAF9F6]'
                   }`}
                 >
                   {st === 'ALL' ? 'All' : st.charAt(0) + st.slice(1).toLowerCase()}
@@ -522,11 +522,11 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
           </div>
 
           {filteredCourses.length === 0 ? (
-            <div className="p-10 text-center text-xs text-slate-500">
+            <div className="p-10 text-center text-xs text-[#6E6A7C]">
               No courses match your current search or filter.
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#E6E3DC]">
               {filteredCourses.map((c) => {
                 const catName =
                   categories.find((cat) => cat.id === c.categoryId)?.name || 'Uncategorized';
@@ -534,18 +534,18 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
                 return (
                   <div
                     key={c.id}
-                    className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors"
+                    className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#FAF9F6] transition-colors"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-semibold text-cyan-700">{catName}</span>
-                        <span className="text-slate-300">·</span>
-                        <span className="text-slate-600">{c.level}</span>
-                        <span className="text-slate-300">·</span>
+                        <span className="font-semibold text-[#6D28D9]">{catName}</span>
+                        <span className="text-[#DDD9D0]">·</span>
+                        <span className="text-[#474454]">{c.level}</span>
+                        <span className="text-[#DDD9D0]">·</span>
                         <span
                           className={`font-semibold ${
                             c.isArchived
-                              ? 'text-slate-500'
+                              ? 'text-[#6E6A7C]'
                               : c.isPublished
                               ? 'text-emerald-700'
                               : 'text-amber-700'
@@ -554,9 +554,9 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
                           {c.isArchived ? 'Archived' : c.isPublished ? 'Published' : 'Draft'}
                         </span>
                       </div>
-                      <h3 className="text-sm font-bold text-slate-900">{c.title}</h3>
-                      <p className="text-xs text-slate-500 line-clamp-1">{c.summary}</p>
-                      <p className="font-mono text-[11px] tabular-nums text-slate-500">
+                      <h3 className="text-sm font-semibold text-[#15131B]">{c.title}</h3>
+                      <p className="text-xs text-[#6E6A7C] line-clamp-1">{c.summary}</p>
+                      <p className="font-mono text-[11px] tabular-nums text-[#6E6A7C]">
                         {c.chapters.length} chapters · {totalLessons} lessons · {c.quizzes.length} quizzes · {c.flashcards.length} flashcards
                       </p>
                     </div>
@@ -568,15 +568,15 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
                           setSelectedCourseId(c.id);
                           setStep('chapters');
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A1124] px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#15131B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#262330]"
                       >
-                        <FolderOpen className="h-3.5 w-3.5 text-cyan-400" />
+                        <FolderOpen className="h-3.5 w-3.5 text-[#C4B5FD]" />
                         <span>Manage Chapters</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => openEditCourse(c)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#DDD9D0] bg-white px-3 py-2 text-xs font-semibold text-[#474454] hover:bg-[#FAF9F6]"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                         <span>Edit</span>
@@ -585,7 +585,7 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
                         type="button"
                         onClick={() => handleTogglePublish(c)}
                         title={c.isPublished ? 'Unpublish course' : 'Publish course'}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#E6E3DC] bg-white px-2.5 py-2 text-xs font-semibold text-[#474454] hover:bg-[#FAF9F6]"
                       >
                         {c.isPublished ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                         <span>{c.isPublished ? 'Unpublish' : 'Publish'}</span>
@@ -593,7 +593,7 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
                       <button
                         type="button"
                         onClick={() => handleToggleArchive(c)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#E6E3DC] bg-white px-2.5 py-2 text-xs font-semibold text-[#474454] hover:bg-[#FAF9F6]"
                       >
                         <Archive className="h-3.5 w-3.5" />
                         <span>{c.isArchived ? 'Restore' : 'Archive'}</span>
@@ -617,54 +617,54 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
 
       {/* STEP 2: CHAPTERS FOR SELECTED COURSE */}
       {step === 'chapters' && selectedCourse && (
-        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <div className="border-b border-slate-200 bg-slate-50/70 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-xl border border-[#E6E3DC] bg-white overflow-hidden">
+          <div className="border-b border-[#E6E3DC] bg-[#FAF9F6] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-cyan-700">
+              <p className="text-xs font-semibold text-[#6D28D9]">
                 Step 2 · Chapters in Course
               </p>
-              <h2 className="text-base font-bold text-slate-900">{selectedCourse.title}</h2>
+              <h2 className="text-base font-semibold text-[#15131B]">{selectedCourse.title}</h2>
             </div>
-            <span className="font-mono text-xs tabular-nums text-slate-500">
+            <span className="font-mono text-xs tabular-nums text-[#6E6A7C]">
               {selectedCourse.chapters.length} chapters
             </span>
           </div>
 
           {selectedCourse.chapters.length === 0 ? (
             <div className="p-10 text-center space-y-3">
-              <BookOpen className="mx-auto h-7 w-7 text-slate-400" />
-              <p className="text-sm font-bold text-slate-900">No chapters in this course yet</p>
-              <p className="text-xs text-slate-500">
+              <BookOpen className="mx-auto h-7 w-7 text-[#6E6A7C]" />
+              <p className="text-sm font-semibold text-[#15131B]">No chapters in this course yet</p>
+              <p className="text-xs text-[#6E6A7C]">
                 Add your first chapter, then attach written lessons, presentations, or videos inside it.
               </p>
               <button
                 type="button"
                 onClick={openNewChapter}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A1124] px-4 py-2 text-xs font-semibold text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#15131B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#262330]"
               >
-                <Plus className="h-3.5 w-3.5 text-cyan-400" />
+                <Plus className="h-3.5 w-3.5 text-[#C4B5FD]" />
                 <span>Add First Chapter</span>
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#E6E3DC]">
               {selectedCourse.chapters.map((ch, idx) => (
                 <div
                   key={ch.id}
-                  className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70"
+                  className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#FAF9F6]"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 text-xs">
-                      <span className="font-mono font-bold text-cyan-700">
+                      <span className="font-mono font-semibold text-[#6D28D9]">
                         Chapter {String(idx + 1).padStart(2, '0')}
                       </span>
-                      <span className="text-slate-300">·</span>
-                      <span className="font-mono tabular-nums text-slate-500">
+                      <span className="text-[#DDD9D0]">·</span>
+                      <span className="font-mono tabular-nums text-[#6E6A7C]">
                         {ch.contents.length} learning items
                       </span>
                     </div>
-                    <h3 className="text-sm font-bold text-slate-900">{ch.title}</h3>
-                    {ch.summary && <p className="text-xs text-slate-500">{ch.summary}</p>}
+                    <h3 className="text-sm font-semibold text-[#15131B]">{ch.title}</h3>
+                    {ch.summary && <p className="text-xs text-[#6E6A7C]">{ch.summary}</p>}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -674,15 +674,15 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
                         setSelectedChapterId(ch.id);
                         setStep('lessons');
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A1124] px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#15131B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#262330]"
                     >
-                      <FileText className="h-3.5 w-3.5 text-cyan-400" />
+                      <FileText className="h-3.5 w-3.5 text-[#C4B5FD]" />
                       <span>Manage Content</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => openEditChapter(ch)}
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="rounded-lg border border-[#DDD9D0] bg-white px-3 py-2 text-xs font-semibold text-[#474454] hover:bg-[#FAF9F6]"
                     >
                       Edit
                     </button>
@@ -703,60 +703,60 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
 
       {/* STEP 3: LEARNING CONTENT FOR SELECTED CHAPTER */}
       {step === 'lessons' && selectedCourse && selectedChapter && (
-        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <div className="border-b border-slate-200 bg-slate-50/70 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-xl border border-[#E6E3DC] bg-white overflow-hidden">
+          <div className="border-b border-[#E6E3DC] bg-[#FAF9F6] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-cyan-700">
+              <p className="text-xs font-semibold text-[#6D28D9]">
                 Step 3 · Learning Content in Chapter
               </p>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-semibold text-[#15131B]">
                 {selectedCourse.title} — {selectedChapter.title}
               </h2>
             </div>
-            <span className="font-mono text-xs tabular-nums text-slate-500">
+            <span className="font-mono text-xs tabular-nums text-[#6E6A7C]">
               {selectedChapter.contents.length} items
             </span>
           </div>
 
           {selectedChapter.contents.length === 0 ? (
             <div className="p-10 text-center space-y-3">
-              <FileText className="mx-auto h-7 w-7 text-slate-400" />
-              <p className="text-sm font-bold text-slate-900">No learning items in this chapter yet</p>
-              <p className="text-xs text-slate-500">
+              <FileText className="mx-auto h-7 w-7 text-[#6E6A7C]" />
+              <p className="text-sm font-semibold text-[#15131B]">No learning items in this chapter yet</p>
+              <p className="text-xs text-[#6E6A7C]">
                 Add written lessons, presentations, PDFs, or videos. Students can also listen to written lessons via Read Aloud.
               </p>
               <button
                 type="button"
                 onClick={openNewLesson}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A1124] px-4 py-2 text-xs font-semibold text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#15131B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#262330]"
               >
-                <Plus className="h-3.5 w-3.5 text-cyan-400" />
+                <Plus className="h-3.5 w-3.5 text-[#C4B5FD]" />
                 <span>Add First Learning Item</span>
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#E6E3DC]">
               {selectedChapter.contents.map((cnt, idx) => (
                 <div
                   key={cnt.id}
-                  className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70"
+                  className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#FAF9F6]"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 text-xs font-mono">
-                      <span className="text-slate-400">#{String(idx + 1).padStart(2, '0')}</span>
-                      <span className="font-semibold text-cyan-700">{cnt.contentType}</span>
-                      <span className="text-slate-300">·</span>
-                      <span className="tabular-nums text-slate-500">{cnt.durationMinutes} min</span>
+                      <span className="text-[#6E6A7C]">#{String(idx + 1).padStart(2, '0')}</span>
+                      <span className="font-semibold text-[#6D28D9]">{cnt.contentType}</span>
+                      <span className="text-[#DDD9D0]">·</span>
+                      <span className="tabular-nums text-[#6E6A7C]">{cnt.durationMinutes} min</span>
                     </div>
-                    <h3 className="text-sm font-bold text-slate-900">{cnt.title}</h3>
-                    <p className="text-xs text-slate-500 line-clamp-1">{cnt.bodyText}</p>
+                    <h3 className="text-sm font-semibold text-[#15131B]">{cnt.title}</h3>
+                    <p className="text-xs text-[#6E6A7C] line-clamp-1">{cnt.bodyText}</p>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => openEditLesson(cnt)}
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="rounded-lg border border-[#DDD9D0] bg-white px-3 py-1.5 text-xs font-semibold text-[#474454] hover:bg-[#FAF9F6]"
                     >
                       Edit
                     </button>
@@ -905,17 +905,17 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
               className="mt-1 block w-full text-xs text-slate-600"
             />
           </div>
-          <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
+          <div className="flex items-center gap-2 pt-3 border-t border-[#E6E3DC]">
             <button
               type="submit"
-              className="rounded-lg bg-[#0A1124] px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              className="rounded-lg bg-[#15131B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#262330]"
             >
               {editingCourseId ? 'Save Changes' : 'Create & Publish Course'}
             </button>
             <button
               type="button"
               onClick={() => setDrawer(null)}
-              className="rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700"
+              className="rounded-lg border border-[#DDD9D0] px-3.5 py-2 text-xs font-semibold text-[#474454]"
             >
               Cancel
             </button>
@@ -970,7 +970,7 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
           <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
             <button
               type="submit"
-              className="rounded-lg bg-[#0A1124] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-[#15131B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#262330]"
             >
               {editingCategoryId ? 'Save Category' : 'Create Category'}
             </button>
@@ -1021,7 +1021,7 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
           <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
             <button
               type="submit"
-              className="rounded-lg bg-[#0A1124] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-[#15131B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#262330]"
             >
               {editingChapterId ? 'Save Chapter' : 'Add Chapter'}
             </button>
@@ -1131,7 +1131,7 @@ export const AdminCourseWorkspace: React.FC<AdminCourseWorkspaceProps> = ({
           <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
             <button
               type="submit"
-              className="rounded-lg bg-[#0A1124] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-[#15131B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#262330]"
             >
               {editingContentId ? 'Save Content Changes' : 'Add Learning Content'}
             </button>

@@ -14,6 +14,10 @@ export interface AdministratorPermission {
   canManageStudents: boolean;
   canManageAdmins: boolean;
   canManageResources: boolean;
+  canManageDictionary?: boolean;
+  canManageSpecialists?: boolean;
+  canManageAchievements?: boolean;
+  canManageSettings?: boolean;
   updatedAt: string;
 }
 
@@ -30,6 +34,15 @@ export interface UserRecord {
   roleName: RoleName;
   isActive: boolean;
   bio: string;
+  profilePictureUrl?: string;
+  phone?: string;
+  college?: string;
+  courseOfStudy?: string;
+  yearOfStudy?: string;
+  isSpecialist?: boolean;
+  specialistApprovedAt?: string | null;
+  specialistBio?: string;
+  lastActiveAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -45,6 +58,15 @@ export interface SafeUser {
   roleName: RoleName;
   isActive: boolean;
   bio: string;
+  profilePictureUrl?: string;
+  phone?: string;
+  college?: string;
+  courseOfStudy?: string;
+  yearOfStudy?: string;
+  isSpecialist?: boolean;
+  specialistApprovedAt?: string | null;
+  specialistBio?: string;
+  lastActiveAt?: string;
   createdAt: string;
   permissions?: AdministratorPermission;
 }
@@ -306,3 +328,264 @@ export interface PasswordResetRequestRecord {
   requestedAt: string;
   resolvedAt: string | null;
 }
+
+// ============================================================================
+// COINEDU FINANCIAL DICTIONARY, PERSONAL NOTES, TESTS, MASTERY & SPECIALIST
+// ============================================================================
+
+export interface Subject {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  displayOrder: number;
+  createdAt: string;
+}
+
+export interface TermCategory {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  displayOrder: number;
+  createdAt: string;
+}
+
+export type TermPublicationStatus = 'PUBLISHED' | 'PENDING' | 'REJECTED' | 'DRAFT';
+
+export interface FinancialTerm {
+  id: string;
+  slug: string;
+  term: string;
+  aliases: string[];
+  officialDefinition: string;
+  detailedExplanation: string;
+  videoUrl: string;
+  practicalExamples: string[];
+  categoryId: string;
+  subjectIds: string[];
+  relatedTermIds: string[];
+  status: TermPublicationStatus;
+  viewCount: number;
+  searchCount: number;
+  saveCount: number;
+  videoViewCount: number;
+  createdByUserId: string | null;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SavedTerm {
+  id: string;
+  userId: string;
+  termId: string;
+  personalMeaning: string;
+  folderTag: string;
+  savedAt: string;
+  updatedAt: string;
+}
+
+export interface TermSearchEvent {
+  id: string;
+  userId: string | null;
+  termId: string;
+  rawQuery: string;
+  matchedViaAlias: boolean;
+  searchedAt: string;
+}
+
+export interface RecentlyViewedTerm {
+  id: string;
+  userId: string;
+  termId: string;
+  viewedAt: string;
+  viewCount: number;
+}
+
+export type AssessmentFormat =
+  | 'MCQ'
+  | 'QNA'
+  | 'TRUE_FALSE'
+  | 'FILL_BLANK'
+  | 'CASE_STUDY';
+
+export type QuestionDifficulty = 'EASY' | 'MEDIUM' | 'HARD';
+
+export interface AssessmentOption {
+  id: string;
+  text: string;
+  isCorrect: boolean;
+}
+
+export interface CaseStudySubQuestion {
+  id: string;
+  prompt: string;
+  type: 'MCQ' | 'DESCRIPTIVE';
+  options?: AssessmentOption[];
+  referenceAnswer?: string;
+  keyConcepts?: string[];
+  explanation: string;
+}
+
+export interface AssessmentQuestion {
+  id: string;
+  format: AssessmentFormat;
+  prompt: string;
+  scenarioText?: string;
+  options: AssessmentOption[];
+  allowMultiple?: boolean;
+  acceptedAnswers: string[];
+  referenceAnswer: string;
+  keyConcepts: string[];
+  caseSubQuestions?: CaseStudySubQuestion[];
+  explanation: string;
+  difficulty: QuestionDifficulty;
+  subjectId: string;
+  categoryId: string;
+  termIds: string[];
+  status: 'ACTIVE' | 'DRAFT';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TestResponseItem {
+  questionId: string;
+  prompt: string;
+  format: AssessmentFormat;
+  termIds: string[];
+  userAnswer: string | string[] | Record<string, string>;
+  correctAnswer: string;
+  isCorrect: boolean;
+  scoreAwarded: number;
+  maxScore: number;
+  explanation: string;
+  subResults?: {
+    subQuestionId: string;
+    prompt: string;
+    userAnswer: string;
+    correctAnswer: string;
+    isCorrect: boolean;
+    explanation: string;
+  }[];
+}
+
+export interface TestAttemptRecord {
+  id: string;
+  userId: string;
+  format: AssessmentFormat;
+  subjectId: string | null;
+  categoryId: string | null;
+  difficulty: QuestionDifficulty | 'ALL';
+  termIds: string[];
+  totalQuestions: number;
+  correctCount: number;
+  scorePercentage: number;
+  responses: TestResponseItem[];
+  completedAt: string;
+}
+
+export interface TermMasteryRecord {
+  id: string;
+  userId: string;
+  termId: string;
+  searchCount: number;
+  testQuestionsAttempted: number;
+  testAccuracyPercentage: number;
+  isMastered: boolean;
+  masteredAt: string | null;
+  updatedAt: string;
+}
+
+export type AchievementMetricKey =
+  | 'KNOWN_TERMS_SEARCHES'
+  | 'SEARCHED_UNIQUE_TERMS'
+  | 'SAVED_TERMS'
+  | 'PERSONAL_NOTES'
+  | 'TESTS_COMPLETED'
+  | 'TERMS_MASTERED'
+  | 'PERFECT_TEST_SCORE'
+  | 'ACTIVE_STUDY_DAYS'
+  | 'APPROVED_CONTRIBUTIONS';
+
+export interface AchievementDefinition {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  badgeIcon: string;
+  metricKey: AchievementMetricKey;
+  threshold: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface StudentAchievementRecord {
+  id: string;
+  userId: string;
+  achievementId: string;
+  earnedAt: string;
+}
+
+export interface SpecialistApplication {
+  id: string;
+  userId: string | null;
+  fullName: string;
+  email: string;
+  college: string;
+  courseOfStudy: string;
+  qualifications: string;
+  sampleTermTopic: string;
+  motivation: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  reviewNote: string;
+  reviewedByUserId: string | null;
+  createdAt: string;
+  reviewedAt: string | null;
+}
+
+export interface SpecialistContribution {
+  id: string;
+  specialistUserId: string;
+  specialistName: string;
+  termName: string;
+  aliases: string[];
+  officialDefinition: string;
+  detailedExplanation: string;
+  practicalExamples: string[];
+  videoUrl: string;
+  categoryId: string;
+  subjectIds: string[];
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  publishedTermId: string | null;
+  reviewNote: string;
+  reviewedByUserId: string | null;
+  createdAt: string;
+  reviewedAt: string | null;
+}
+
+export interface ContactSubmission {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  status: 'NEW' | 'REVIEWED' | 'RESOLVED';
+  createdAt: string;
+}
+
+export interface PlatformSettings {
+  siteName: string;
+  domain: string;
+  supportEmail: string;
+  supportPhone: string;
+  masteryPercentageThreshold: number;
+  minSearchFrequencyForMastery: number;
+  allowStudentRegistration: boolean;
+  allowSpecialistApplications: boolean;
+  videoAutoEmbed: boolean;
+  defaultTestQuestionCount: number;
+  qnaMinKeywordMatchPercent: number;
+  updatedAt: string;
+}
+

@@ -9,7 +9,6 @@ import { AnimatePresence, MotionConfig } from 'motion/react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { WelcomeOverlay } from './components/WelcomeOverlay';
 import { SessionEntryBlur } from './components/SessionEntryBlur';
 import { ProfileCompletionModal } from './components/ProfileCompletionModal';
 import { PageTransition } from './components/MotionPrimitives';
@@ -17,22 +16,36 @@ import { OfflineIndicator } from './utils/pwa';
 import { syncMusicForRoute, SOUND_PREF_CHANGED_EVENT } from './utils/soundEffects';
 import { speechController } from './utils/textToSpeech';
 import {
-  HomePage,
   CoursesPage,
   CourseDetailPage,
   ResourcesPage,
-  AboutPage,
   LoginPage,
   RegisterPage,
   ForgotPasswordPage,
   ResetPasswordPage,
   AdminBootstrapPage,
 } from './pages/PublicPortal';
+import {
+  CoinEduHomePage,
+  DictionaryPage,
+  TermDetailPage,
+} from './pages/DictionaryPages';
+import {
+  AboutCoinEduPage,
+  ContactUsPage,
+  BecomeSpecialistPage,
+} from './pages/PublicInfoPages';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { FinancialToolsPage } from './pages/FinancialToolsPage';
-import { StudentDashboardPage, CoursePlayerPage } from './pages/StudentPortal';
-import { AdminPortalPage } from './pages/AdminPortal';
-import { PrivacyPolicyPage, TermsOfServicePage } from './pages/LegalPages';
+import { CoursePlayerPage } from './pages/StudentPortal';
+import { CoinEduStudentPortal } from './pages/CoinEduStudentPortal';
+import { CoinEduAdminPortal } from './pages/CoinEduAdminPortal';
+import {
+  PrivacyPolicyPage,
+  TermsOfServicePage,
+  CookiePolicyPage,
+  DisclaimerPage,
+} from './pages/LegalPages';
 import { SettingsPage } from './pages/SettingsPage';
 import { ExplorePage } from './pages/ExplorePage';
 
@@ -60,15 +73,97 @@ const AnimatedRoutes: React.FC = () => {
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
-        {/* Public Portal */}
+        {/* Public Website */}
         <Route
           path="/"
           element={
             <PageTransition>
-              <HomePage />
+              <CoinEduHomePage />
             </PageTransition>
           }
         />
+        <Route
+          path="/dictionary"
+          element={
+            <PageTransition>
+              <DictionaryPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/dictionary/:slug"
+          element={
+            <PageTransition>
+              <TermDetailPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/about"
+          element={
+            <PageTransition>
+              <AboutCoinEduPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/contact"
+          element={
+            <PageTransition>
+              <ContactUsPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/become-specialist"
+          element={
+            <PageTransition>
+              <BecomeSpecialistPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/privacy-policy"
+          element={
+            <PageTransition>
+              <PrivacyPolicyPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/terms-of-service"
+          element={
+            <PageTransition>
+              <TermsOfServicePage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/terms"
+          element={
+            <PageTransition>
+              <TermsOfServicePage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/cookie-policy"
+          element={
+            <PageTransition>
+              <CookiePolicyPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/disclaimer"
+          element={
+            <PageTransition>
+              <DisclaimerPage />
+            </PageTransition>
+          }
+        />
+
+        {/* Preserved Legacy Educational Routes */}
         <Route
           path="/explore"
           element={
@@ -109,30 +204,8 @@ const AnimatedRoutes: React.FC = () => {
             </PageTransition>
           }
         />
-        <Route
-          path="/about"
-          element={
-            <PageTransition>
-              <AboutPage />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/privacy-policy"
-          element={
-            <PageTransition>
-              <PrivacyPolicyPage />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/terms-of-service"
-          element={
-            <PageTransition>
-              <TermsOfServicePage />
-            </PageTransition>
-          }
-        />
+
+        {/* Authentication Routes */}
         <Route
           path="/login"
           element={
@@ -171,7 +244,7 @@ const AnimatedRoutes: React.FC = () => {
           path="/student"
           element={
             <PageTransition>
-              <StudentDashboardPage />
+              <CoinEduStudentPortal />
             </PageTransition>
           }
         />
@@ -189,7 +262,7 @@ const AnimatedRoutes: React.FC = () => {
           path="/admin"
           element={
             <PageTransition>
-              <AdminPortalPage />
+              <CoinEduAdminPortal />
             </PageTransition>
           }
         />
@@ -202,7 +275,7 @@ const AnimatedRoutes: React.FC = () => {
           }
         />
 
-        {/* Authenticated Account Settings (Students & Admins) */}
+        {/* Authenticated Account Settings */}
         <Route
           path="/settings"
           element={
@@ -231,14 +304,13 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <AuthProvider>
-          <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+          <div className="flex min-h-screen flex-col bg-slate-50 text-black">
             <Navbar />
             <main className="flex-1">
               <AnimatedRoutes />
             </main>
             <Footer />
             <SessionEntryBlur />
-            <WelcomeOverlay />
             <ProfileCompletionModal />
             <OfflineIndicator />
           </div>
